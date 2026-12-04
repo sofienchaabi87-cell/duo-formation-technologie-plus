@@ -14,10 +14,6 @@ export const db: Firestore | null = firebaseApp ? getFirestore(firebaseApp) : nu
 
 export { appId, isFirebaseConfigured };
 
-/**
- * Garantit qu'une session Firebase existe avant une soumission publique
- * sans créer de session anonyme inutile à la simple visite du site.
- */
 export const ensurePublicAuthSession = async (): Promise<void> => {
   if (!auth) return;
   if (!auth.currentUser) {

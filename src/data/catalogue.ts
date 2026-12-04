@@ -210,6 +210,83 @@ export const CATALOGUE_DATA: ProgramItem[] = [
   },
 ];
 
+export interface MethodologyStep {
+  num: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export const METHODOLOGY_STEPS: MethodologyStep[] = [
+  {
+    num: '01',
+    title: 'Audit & Recueil des Besoins',
+    subtitle: 'Cadrage stratégique',
+    description:
+      'Analyse de vos enjeux métiers, du niveau de vos équipes et des objectifs opérationnels visés.',
+  },
+  {
+    num: '02',
+    title: 'Ingénierie & Dossier TFP',
+    subtitle: 'Programme & financement',
+    description:
+      'Conception du programme sur-mesure, sélection des formateurs experts et montage administratif TFP.',
+  },
+  {
+    num: '03',
+    title: 'Déploiement Clé en Main',
+    subtitle: 'Intra, Inter ou Hôtel',
+    description:
+      'Animation pratique, logistique complète (salles, restauration, supports, badges) sur site ou en hôtel.',
+  },
+  {
+    num: '04',
+    title: 'Évaluation & Attestations',
+    subtitle: 'Impact mesurable',
+    description:
+      'Bilan pédagogique à chaud et à froid, remise des attestations et plan de consolidation des acquis.',
+  },
+];
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_DATA: FaqItem[] = [
+  {
+    id: 'faq-tfp',
+    question: 'Vos formations et séminaires sont-ils éligibles au financement TFP en Tunisie ?',
+    answer:
+      "Oui. Nous accompagnons les entreprises tunisiennes dans l'élaboration de leur plan de formation et le montage administratif des dossiers de prise en charge TFP, afin d'optimiser leur budget formation.",
+  },
+  {
+    id: 'faq-inter-intra',
+    question: 'Quelle est la différence entre le format Inter-entreprise et Intra-entreprise ?',
+    answer:
+      "En Inter-entreprise (ou séminaire ouvert), vos collaborateurs rejoignent nos sessions planifiées à Tunis, Hammamet ou Sousse. En Intra-entreprise, nos formateurs interviennent exclusivement pour vos équipes, dans vos locaux ou en hôtel, avec un contenu adapté à vos équipements et objectifs.",
+  },
+  {
+    id: 'faq-cle-en-main',
+    question: 'Que comprend votre service d’organisation clé en main de séminaires ?',
+    answer:
+      "Nous prenons en charge l'ensemble du projet : définition du thème et mobilisation d'intervenants experts, réservation hôtelière et salles équipées, pauses-café/déjeuners, gestion des invitations, badges, supports de cours et coordination sur place le jour J.",
+  },
+  {
+    id: 'faq-attestation',
+    question: 'Les participants reçoivent-ils une attestation à l’issue de la session ?',
+    answer:
+      'Oui, chaque participant reçoit une attestation de participation (ou certificat selon le programme) ainsi que les supports techniques et pédagogiques de la session.',
+  },
+  {
+    id: 'faq-delai',
+    question: 'Sous quel délai recevons-nous un devis ou un programme détaillé ?',
+    answer:
+      "Dès l'envoi de votre demande via le formulaire, un numéro de dossier vous est attribué immédiatement et notre équipe commerciale vous transmet le programme détaillé ainsi qu'une proposition chiffrée sous 24 heures ouvrées.",
+  },
+];
+
 export const SITE_CONTACT = {
   phones: [
     { display: '54 392 445', href: 'tel:+21654392445' },

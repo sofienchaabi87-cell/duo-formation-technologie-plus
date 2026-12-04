@@ -1,79 +1,143 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface DuoLogoProps {
   compact?: boolean;
   lightText?: boolean;
+  animated?: boolean;
 }
 
-export const DuoLogo: React.FC<DuoLogoProps> = ({ compact = false, lightText = false }) => (
-  <div className="flex items-center gap-3 select-none group">
-    <svg
-      viewBox="0 0 120 96"
-      className={`${compact ? 'w-11 h-9' : 'w-14 h-11'} shrink-0 transition-transform duration-500 group-hover:scale-105`}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="Logo Duo Formation Technologie Plus"
+export const DuoLogo: React.FC<DuoLogoProps> = ({
+  compact = false,
+  lightText = false,
+  animated = false,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const greenGradId = `duoGreenGrad-${uid}`;
+  const limeGradId = `duoLimeGrad-${uid}`;
+  const shineGradId = `duoShineGrad-${uid}`;
+  const shineClipId = `duoShineClip-${uid}`;
+
+  return (
+    <div
+      className={`flex items-center gap-3 select-none group ${
+        animated ? 'duo-logo-animated' : ''
+      }`}
     >
-      <defs>
-        <linearGradient id="duoGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#76C043" />
-          <stop offset="55%" stopColor="#4A9B22" />
-          <stop offset="100%" stopColor="#0B4619" />
-        </linearGradient>
-        <linearGradient id="duoLimeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#0D5221" />
-          <stop offset="50%" stopColor="#65B32E" />
-          <stop offset="100%" stopColor="#8ED448" />
-        </linearGradient>
-      </defs>
-
-      <path
-        d="M 16 74 A 48 48 0 1 1 104 74"
-        stroke={lightText ? '#8ED448' : '#0B4619'}
-        strokeWidth="3.2"
-        strokeLinecap="round"
+      <svg
+        viewBox="0 0 120 96"
+        className={`${compact ? 'w-11 h-9' : 'w-14 h-11'} shrink-0 transition-transform duration-500 group-hover:scale-105`}
         fill="none"
-      />
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="Logo Duo Formation Technologie Plus"
+      >
+        <defs>
+          <linearGradient id={greenGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#76C043" />
+            <stop offset="55%" stopColor="#4A9B22" />
+            <stop offset="100%" stopColor="#0B4619" />
+          </linearGradient>
+          <linearGradient id={limeGradId} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0D5221" />
+            <stop offset="50%" stopColor="#65B32E" />
+            <stop offset="100%" stopColor="#8ED448" />
+          </linearGradient>
+          <linearGradient id={shineGradId} x1="0%" y1="0%" x2="100%" y2="25%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.68" />
+            <stop offset="55%" stopColor="#D9F99D" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={shineClipId}>
+            <circle cx="43" cy="36" r="6.8" />
+            <path d="M 18 42 C 29 48, 37 52, 41 64 C 42 70, 32 82, 20 88 C 36 82, 47 76, 56 85 C 54 70, 50 56, 57 38 C 58 34, 59 30, 60 22 C 52 38, 46 47, 36 47 C 28 47, 23 44, 18 42 Z" />
+            <circle cx="77" cy="36" r="6.8" />
+            <path d="M 102 42 C 91 48, 83 52, 79 64 C 78 70, 88 82, 100 88 C 84 82, 73 76, 64 85 C 66 70, 70 56, 63 38 C 62 34, 61 30, 60 22 C 68 38, 74 47, 84 47 C 92 47, 97 44, 102 42 Z" />
+          </clipPath>
+        </defs>
 
-      <circle cx="43" cy="36" r="6.8" fill="url(#duoGreenGrad)" />
-      <path
-        d="M 18 42 C 29 48, 37 52, 41 64 C 42 70, 32 82, 20 88 C 36 82, 47 76, 56 85 C 54 70, 50 56, 57 38 C 58 34, 59 30, 60 22 C 52 38, 46 47, 36 47 C 28 47, 23 44, 18 42 Z"
-        fill="url(#duoGreenGrad)"
-      />
+        <path
+          d="M 16 74 A 48 48 0 1 1 104 74"
+          pathLength={100}
+          stroke={lightText ? '#8ED448' : '#0B4619'}
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          fill="none"
+          className={animated ? 'duo-logo-arc' : undefined}
+        />
 
-      <g transform="translate(27, 17) rotate(-14)">
-        <polygon points="14,0 28,6 14,12 0,6" fill={lightText ? '#FFFFFF' : '#1F2937'} />
-        <path d="M 7 9 L 7 14 C 7 15.5, 21 15.5, 21 14 L 21 9" fill={lightText ? '#E5E7EB' : '#111827'} />
-        <line x1="25" y1="7" x2="25" y2="16" stroke="#76C043" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="25" cy="17" r="1.6" fill="#76C043" />
-      </g>
+        <g className={animated ? 'duo-logo-core' : undefined}>
+          <circle cx="43" cy="36" r="6.8" fill={`url(#${greenGradId})`} />
+          <path
+            d="M 18 42 C 29 48, 37 52, 41 64 C 42 70, 32 82, 20 88 C 36 82, 47 76, 56 85 C 54 70, 50 56, 57 38 C 58 34, 59 30, 60 22 C 52 38, 46 47, 36 47 C 28 47, 23 44, 18 42 Z"
+            fill={`url(#${greenGradId})`}
+          />
 
-      <circle cx="77" cy="36" r="6.8" fill="url(#duoLimeGrad)" />
-      <path
-        d="M 102 42 C 91 48, 83 52, 79 64 C 78 70, 88 82, 100 88 C 84 82, 73 76, 64 85 C 66 70, 70 56, 63 38 C 62 34, 61 30, 60 22 C 68 38, 74 47, 84 47 C 92 47, 97 44, 102 42 Z"
-        fill="url(#duoLimeGrad)"
-      />
-    </svg>
+          <g transform="translate(27, 17) rotate(-14)">
+            <polygon points="14,0 28,6 14,12 0,6" fill={lightText ? '#FFFFFF' : '#1F2937'} />
+            <path d="M 7 9 L 7 14 C 7 15.5, 21 15.5, 21 14 L 21 9" fill={lightText ? '#E5E7EB' : '#111827'} />
+            <line x1="25" y1="7" x2="25" y2="16" stroke="#76C043" strokeWidth="1.8" strokeLinecap="round" />
+            <circle cx="25" cy="17" r="1.6" fill="#76C043" />
+          </g>
 
-    <div className="flex flex-col leading-none">
-      <div className="flex items-baseline gap-1 font-extrabold tracking-tight text-lg sm:text-xl italic">
-        <span className={lightText ? 'text-white' : 'text-[#1F2937]'}>DUO</span>
-        <span className="text-[#65B32E]">FORMATION</span>
-      </div>
-      <div className="flex items-center gap-1.5 mt-1">
-        <span className="h-[1.5px] w-3 bg-[#65B32E] rounded-full"></span>
-        <span
-          className={`text-[9px] sm:text-[10px] font-bold tracking-[0.16em] uppercase ${
-            lightText ? 'text-emerald-100' : 'text-[#1F2937]'
+          <circle cx="77" cy="36" r="6.8" fill={`url(#${limeGradId})`} />
+          <path
+            d="M 102 42 C 91 48, 83 52, 79 64 C 78 70, 88 82, 100 88 C 84 82, 73 76, 64 85 C 66 70, 70 56, 63 38 C 62 34, 61 30, 60 22 C 68 38, 74 47, 84 47 C 92 47, 97 44, 102 42 Z"
+            fill={`url(#${limeGradId})`}
+          />
+        </g>
+
+        {animated && (
+          <g clipPath={`url(#${shineClipId})`} pointerEvents="none">
+            <rect
+              x="-20"
+              y="-10"
+              width="48"
+              height="120"
+              transform="skewX(-22)"
+              fill={`url(#${shineGradId})`}
+              className="duo-logo-shine-intro"
+            />
+            <rect
+              x="-20"
+              y="-10"
+              width="48"
+              height="120"
+              transform="skewX(-22)"
+              fill={`url(#${shineGradId})`}
+              className="duo-logo-shine-hover"
+            />
+          </g>
+        )}
+      </svg>
+
+      <div className={`flex flex-col leading-none pr-1.5 ${animated ? 'duo-logo-wordmark-wrap' : ''}`}>
+        <div
+          className={`flex items-baseline gap-1 font-extrabold tracking-tight text-lg sm:text-xl italic pr-1 ${
+            animated ? 'duo-logo-wordmark-main' : ''
           }`}
         >
-          TECHNOLOGIE PLUS
-        </span>
-        <span className="h-[1.5px] w-3 bg-[#65B32E] rounded-full"></span>
+          <span className={lightText ? 'text-white' : 'text-[#1F2937]'}>DUO</span>
+          <span className="text-[#65B32E]">FORMATION</span>
+        </div>
+        <div
+          className={`flex items-center gap-1.5 mt-1 ${
+            animated ? 'duo-logo-wordmark-sub' : ''
+          }`}
+        >
+          <span className="h-[1.5px] w-3 bg-[#65B32E] rounded-full"></span>
+          <span
+            className={`text-[9px] sm:text-[10px] font-bold tracking-[0.16em] uppercase ${
+              lightText ? 'text-emerald-100' : 'text-[#1F2937]'
+            }`}
+          >
+            TECHNOLOGIE PLUS
+          </span>
+          <span className="h-[1.5px] w-3 bg-[#65B32E] rounded-full"></span>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">

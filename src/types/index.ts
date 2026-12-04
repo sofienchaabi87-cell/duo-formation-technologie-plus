@@ -15,6 +15,19 @@ export interface ProgramItem {
   description: string;
   objectifs: string[];
   programme: string[];
+  order?: number;
+}
+
+export type GalleryCategory = 'Séminaires' | 'Formations' | 'Ateliers' | 'Événements';
+
+export interface GalleryPhoto {
+  id: string;
+  title: string;
+  caption?: string;
+  category: GalleryCategory;
+  dateLabel?: string;
+  imageUrl: string;
+  createdAt: number;
 }
 
 export type ProfilType = 'Entreprise' | 'Particulier';
@@ -74,7 +87,7 @@ export interface SuccessDossier {
 }
 
 export interface DeleteConfirmation {
-  type: 'inscription' | 'message';
+  type: 'inscription' | 'message' | 'program' | 'photo';
   id: string;
   label: string;
 }

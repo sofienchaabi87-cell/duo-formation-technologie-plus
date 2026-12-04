@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useState } from 'react';
+import { CATALOGUE_DATA } from '../data/catalogue';
+import { appId, isFirebaseConfigured } from '../lib/firebaseConfig';
+import { LOCAL_STORAGE_KEYS, readLocalCatalogue, readLocalList } from '../lib/storage';
+import { GalleryPhoto, ProgramItem } from '../types';
+
+export const SITE_CONTENT_UPDATED_EVENT = 'duo-site-content-updated';
+
+export const notifySiteContentUpdated = (): void => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SITE_CONTENT_UPDATED_EVENT));
+  }
+};
+
+const withOrderDefaults = (items: ProgramItem[]): ProgramItem[] =>
+  items.map((item, idx) => ({
+    ...item,
+    order: typeof item.order === 'number' ? item.order : idx,
+  }));
+
+export const useSiteContent = () => {
+  const [programs, setPrograms] = useState<ProgramItem[]>(() =>
+    isFirebaseConfigured
+      ? withOrderDefaults(CATALOGUE_DATA)
+      : withOrderDefaults(readLocalCatalogue<ProgramItem>(LOCAL_STORAGE_KEYS.catalogue, CATALOGUE_DATA))
+  );
+
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(() =>
+    isFirebaseConfigured ? [] : readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery)
+  );
+
+  const refreshLocal = useCallback(() => {
+    if (isFirebaseConfigured) return;
+    const localPrograms = readLocalCatalogue<ProgramItem>(LOCAL_STORAGE_KEYS.catalogue, CATALOGUE_DATA);
+    setPrograms(withOrderDefaults(localPrograms).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
+
+    const localPhotos = readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery);
+    localPhotos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    setGalleryPhotos(localPhotos);
+  }, []);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      refreshLocal();
+      const onUpdate = () => refreshLocal();
+      window.addEventListener(SITE_CONTENT_UPDATED_EVENT, onUpdate);
+      window.addEventListener('storage', onUpdate);
+      return () => {
+        window.removeEventListener(SITE_CONTENT_UPDATED_EVENT, onUpdate);
+        window.removeEventListener('storage', onUpdate);
+      };
+    }
+
+    let unsubPrograms: (() => void) | undefined;
+    let unsubGallery: (() => void) | undefined;
+    let cancelled = false;
+
+    const initRealtime = async () => {
+      try {
+        const [{ db }, { collection, onSnapshot }] = await Promise.all([
+          import('../lib/firebase'),
+          import('firebase/firestore'),
+        ]);
+        if (!db || cancelled) return;
+
+        const progRef = collection(db, 'artifacts', appId, 'public', 'data', 'catalogue_programs');
+        unsubPrograms = onSnapshot(
+          progRef,
+          (snap) => {
+            if (snap.empty) {
+              setPrograms(withOrderDefaults(CATALOGUE_DATA));
+              return;
+            }
+            const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as ProgramItem[];
+            list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+            setPrograms(list);
+          },
+          (err) => {
+            console.error('Erreur lecture catalogue Firestore:', err);
+          }
+        );
+
+        const galRef = collection(db, 'artifacts', appId, 'public', 'data', 'gallery_photos');
+        unsubGallery = onSnapshot(
+          galRef,
+          (snap) => {
+            const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as GalleryPhoto[];
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            setGalleryPhotos(list);
+          },
+          (err) => {
+            console.error('Erreur lecture galerie Firestore:', err);
+          }
+        );
+      } catch (err) {
+        console.error('Erreur initialisation contenu temps réel:', err);
+      }
+    };
+
+    initRealtime();
+
+    return () => {
+      cancelled = true;
+      unsubPrograms?.();
+      unsubGallery?.();
+    };
+  }, [refreshLocal]);
+
+  return { programs, galleryPhotos };
+};

@@ -18,23 +18,31 @@ import {
   Laptop,
   Mail,
   MapPin,
-  Menu,
   Phone,
-  Presentation,
   RefreshCw,
   Search,
   Send,
-  ShieldCheck,
   Sparkles,
   TrendingUp,
   User,
   Users,
   X,
 } from 'lucide-react';
-import { DuoLogo, WhatsAppIcon } from './components/DuoLogo';
+import { WhatsAppIcon } from './components/DuoLogo';
+import { FaqSection } from './components/FaqSection';
+import { Footer } from './components/Footer';
+import { GallerySection } from './components/GallerySection';
 import { LegalModal } from './components/LegalModal';
+import { Navbar } from './components/Navbar';
+import {
+  ConsultingIllustration,
+  SeminarIllustration,
+  TrainingIllustration,
+} from './components/PoleIllustrations';
 import { ProgramModal } from './components/ProgramModal';
-import { CATALOGUE_DATA, SITE_CONTACT } from './data/catalogue';
+import { QuickAdvisor } from './components/QuickAdvisor';
+import { CATALOGUE_DATA, METHODOLOGY_STEPS, SITE_CONTACT } from './data/catalogue';
+import { useSiteContent } from './hooks/useSiteContent';
 import { isFirebaseConfigured } from './lib/firebaseConfig';
 import { LOCAL_STORAGE_KEYS, readLocalList, writeLocalList } from './lib/storage';
 import {
@@ -42,10 +50,13 @@ import {
   ContactMessageRecord,
   InscriptionFormData,
   InscriptionRecord,
+  ProfilType,
+  ProgramCategory,
   ProgramItem,
   SuccessDossier,
   ToastState,
 } from './types';
+import type { AdminTabType } from './components/AdminDashboard';
 
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 
@@ -71,19 +82,20 @@ const INITIAL_CONTACT_FORM: ContactFormData = {
   message: '',
 };
 
-const NAV_LINKS = [
-  { id: 'accueil', label: 'Accueil' },
-  { id: 'services', label: 'Services & Assistance' },
-  { id: 'catalogue', label: 'Catalogue' },
-  { id: 'agenda', label: 'Agenda Séminaires' },
-  { id: 'inscription', label: 'Inscription / Devis' },
-  { id: 'contact', label: 'Contact' },
+const CATEGORIES: ('Tous' | ProgramCategory)[] = [
+  'Tous',
+  'Séminaires & Colloques',
+  'Formations Courte Durée',
+  'Assistance & Conseil',
 ];
 
 export default function App() {
+  const { programs, galleryPhotos } = useSiteContent();
+
   const [activeView, setActiveView] = useState<'home' | 'admin'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#admin' ? 'admin' : 'home'
   );
+  const [adminInitialTab, setAdminInitialTab] = useState<AdminTabType>('inscriptions');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedProgramModal, setSelectedProgramModal] = useState<ProgramItem | null>(null);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
@@ -111,8 +123,9 @@ export default function App() {
     }, 4000);
   }, []);
 
-  const openAdminView = () => {
+  const openAdminView = (tab: AdminTabType = 'inscriptions') => {
     setMobileMenuOpen(false);
+    setAdminInitialTab(tab);
     setActiveView('admin');
     window.history.replaceState(null, '', '#admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -140,31 +153,48 @@ export default function App() {
 
   const handleSelectProgramForReg = (
     programTitle: string,
-    defaultFormat = 'Séminaire / Inter-entreprise'
+    defaultFormat = 'Séminaire / Inter-entreprise',
+    profilOverride?: ProfilType
   ) => {
-    setRegForm((prev) => ({ ...prev, programme: programTitle, formatSouhaite: defaultFormat }));
+    setRegForm((prev) => ({
+      ...prev,
+      profil: profilOverride ?? prev.profil,
+      programme: programTitle,
+      formatSouhaite: defaultFormat,
+    }));
     setSelectedProgramModal(null);
     setRegSuccessDossier(null);
     scrollToSection('inscription');
   };
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { Tous: programs.length };
+    for (const item of programs) {
+      counts[item.category] = (counts[item.category] || 0) + 1;
+    }
+    return counts;
+  }, [programs]);
+
   const filteredCatalogue = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return CATALOGUE_DATA.filter((item) => {
+    return programs.filter((item) => {
       const matchCat = selectedCategory === 'Tous' || item.category === selectedCategory;
       const matchSearch =
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q);
+        item.category.toLowerCase().includes(q) ||
+        item.publicCible.toLowerCase().includes(q);
       return matchCat && matchSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [programs, selectedCategory, searchQuery]);
 
   const upcomingSeminars = useMemo(
-    () => CATALOGUE_DATA.filter((item) => item.category === 'Séminaires & Colloques'),
-    []
+    () => programs.filter((item) => item.category === 'Séminaires & Colloques'),
+    [programs]
   );
+
+  const featuredSeminar = upcomingSeminars[0] ?? programs[0] ?? CATALOGUE_DATA[0];
 
   const handleInscriptionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,7 +282,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F9F4] text-[#1F2937] font-sans selection:bg-[#65B32E]/20 selection:text-[#0B4619] overflow-x-hidden">
+    <div className="min-h-screen bg-[#F7FAF7] text-[#18221B] font-sans selection:bg-[#65B32E]/20 selection:text-[#073317] overflow-x-hidden">
       {/* NOTIFICATION TOAST */}
       {toast && (
         <div className="fixed top-5 right-5 z-50 animate-float-medium" role="status" aria-live="polite">
@@ -260,166 +290,28 @@ export default function App() {
             className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border text-sm font-medium ${
               toast.type === 'error'
                 ? 'bg-red-50 border-red-200 text-red-800'
-                : 'bg-[#0B4619] border-[#65B32E]/40 text-white'
+                : 'bg-[#073317] border-[#65B32E]/40 text-white'
             }`}
           >
             <CheckCircle2
-              className={`w-5 h-5 shrink-0 ${toast.type === 'error' ? 'text-red-500' : 'text-[#76C043]'}`}
+              className={`w-5 h-5 shrink-0 ${toast.type === 'error' ? 'text-red-500' : 'text-[#8ED448]'}`}
             />
             <span>{toast.message}</span>
           </div>
         </div>
       )}
 
-      {/* 1. BARRE SUPÉRIEURE (TOP BAR) */}
-      <div className="bg-[#0B4619] text-emerald-50 text-xs py-2.5 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <div className="flex items-center gap-1.5 font-medium">
-              <Phone className="w-3.5 h-3.5 text-[#76C043] shrink-0" />
-              <div className="flex flex-wrap items-center gap-1">
-                {SITE_CONTACT.phones.map((p, idx) => (
-                  <React.Fragment key={p.href}>
-                    <a href={p.href} className="hover:text-[#76C043] transition-colors">
-                      {p.display}
-                    </a>
-                    {idx < SITE_CONTACT.phones.length - 1 && <span className="text-white/40">/</span>}
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
+      {/* HEADER & TOP BAR */}
+      <Navbar
+        activeView={activeView}
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        onScrollToSection={scrollToSection}
+        onOpenAdmin={() => openAdminView('inscriptions')}
+        onOpenHome={openHomeView}
+      />
 
-            <a
-              href={`mailto:${SITE_CONTACT.email}`}
-              className="hidden md:flex items-center gap-1.5 hover:text-[#76C043] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#76C043]" />
-              <span>{SITE_CONTACT.email}</span>
-            </a>
-          </div>
-
-          <div className="flex items-center gap-3 ml-auto">
-            <div className="hidden sm:flex items-center gap-2.5 pr-3 border-r border-white/20">
-              <a
-                href={SITE_CONTACT.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Facebook : ${SITE_CONTACT.facebookLabel}`}
-                aria-label="Page Facebook Duo Formation Technologie Plus"
-                className="hover:text-[#76C043] transition-colors"
-              >
-                <Facebook className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href={SITE_CONTACT.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Instagram : ${SITE_CONTACT.instagramLabel}`}
-                aria-label="Compte Instagram @duoformationtech"
-                className="hover:text-[#76C043] transition-colors"
-              >
-                <Instagram className="w-3.5 h-3.5" />
-              </a>
-            </div>
-            <button
-              type="button"
-              onClick={() => (activeView === 'admin' ? openHomeView() : openAdminView())}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all cursor-pointer ${
-                activeView === 'admin'
-                  ? 'bg-[#65B32E] text-white shadow-sm'
-                  : 'bg-white/10 hover:bg-white/20 text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{activeView === 'admin' ? 'Retour au Site' : 'Espace Admin'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. NAVIGATION FIXE */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-900/10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <a
-            href="#accueil"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection('accueil');
-            }}
-            className="text-left"
-          >
-            <DuoLogo />
-          </a>
-
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-700" aria-label="Navigation principale">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(link.id);
-                }}
-                className="hover:text-[#0B4619] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <a
-              href="#inscription"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('inscription');
-              }}
-              className="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-[#0B4619] to-[#0D5221] hover:from-[#0D5221] hover:to-[#65B32E] text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-md hover:shadow-lg transition-all duration-300"
-            >
-              <FileText className="w-4 h-4 text-[#76C043]" />
-              <span>Devis / Inscription</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2.5 rounded-xl bg-emerald-50 text-[#0B4619] hover:bg-emerald-100 transition-colors cursor-pointer"
-              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-emerald-100 px-4 py-4 space-y-2 shadow-lg">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection(item.id);
-                }}
-                className="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-[#0B4619]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => scrollToSection('inscription')}
-              className="w-full mt-2 bg-[#0B4619] text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <FileText className="w-4 h-4 text-[#76C043]" />
-              <span>Demander un Devis / S'inscrire</span>
-            </button>
-          </div>
-        )}
-      </header>
-
-      {/* VUE PRINCIPALE OU ESPACE ADMIN */}
+      {/* CONTENU PRINCIPAL */}
       {activeView === 'admin' ? (
         <Suspense
           fallback={
@@ -431,56 +323,61 @@ export default function App() {
             </main>
           }
         >
-          <AdminDashboard onBackToSite={openHomeView} showToast={showToast} />
+          <AdminDashboard
+            onBackToSite={openHomeView}
+            showToast={showToast}
+            initialTab={adminInitialTab}
+          />
         </Suspense>
       ) : (
         <main>
-          {/* HERO SECTION */}
-          <section id="accueil" className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
-            <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#76C043]/15 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 -left-24 w-80 h-80 bg-[#0B4619]/10 rounded-full blur-3xl pointer-events-none" />
+          {/* 1. HERO SECTION ÉDITORIALE */}
+          <section id="accueil" className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 bg-editorial-grid overflow-hidden">
+            <div className="absolute -top-28 -right-24 w-[28rem] h-[28rem] bg-[#76C043]/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#073317]/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div className="lg:col-span-6 space-y-6">
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-[#0B4619] text-xs sm:text-sm font-bold shadow-sm animate-float-medium">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#65B32E] animate-pulse" />
-                    <span>Séminaires • Formations Courte Durée • Assistance Entreprises</span>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                {/* Colonne gauche */}
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card text-[#073317] text-xs sm:text-sm font-bold shadow-sm">
+                    <span className="w-2 h-2 rounded-full bg-[#65B32E] animate-pulse" />
+                    <span>Tunisie • Séminaires • Formations Courtes • Conseil TFP</span>
                   </div>
 
-                  <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-[#0B4619] leading-[1.12] tracking-tight">
+                  <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-[#073317] leading-[1.08] tracking-tight">
                     Technologie et savoir-faire,{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#65B32E] to-[#0D5221]">
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619]">
                       en Duo vers l'excellence
                     </span>
                   </h1>
 
-                  <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-                    Société tunisienne spécialisée dans l'
-                    <strong>organisation de séminaires et colloques professionnels</strong>, les{' '}
-                    <strong>formations de courte durée (2 à 5 jours)</strong> en Inter et Intra-entreprises, ainsi que
-                    l'<strong>assistance et l'ingénierie de formation</strong> sur-mesure.
+                  <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl border-l-4 border-[#65B32E] pl-4">
+                    Organisme tunisien dédié à l'<strong>organisation de séminaires et colloques</strong>, aux{' '}
+                    <strong>formations de courte durée (2 à 5 jours)</strong> en Inter et Intra-entreprise, ainsi qu'à
+                    l'<strong>ingénierie de formation et dossiers TFP</strong>.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
                     <button
                       type="button"
                       onClick={() => scrollToSection('catalogue')}
-                      className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#0B4619] to-[#0D5221] hover:from-[#0D5221] hover:to-[#65B32E] text-white font-bold px-7 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
+                      className="inline-flex items-center gap-2.5 bg-[#073317] hover:bg-[#65B32E] text-white font-bold px-7 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer"
                     >
-                      <span>Découvrir nos Séminaires &amp; Formations</span>
+                      <span>Explorer nos Programmes</span>
                       <ArrowRight className="w-5 h-5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => scrollToSection('inscription')}
-                      className="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-[#0B4619] font-bold px-7 py-4 rounded-2xl border border-emerald-200 shadow-sm transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-[#073317] font-bold px-7 py-4 rounded-2xl border border-emerald-950/15 shadow-sm transition-all cursor-pointer"
                     >
                       <FileText className="w-5 h-5 text-[#65B32E]" />
                       <span>Demander un Devis / S'inscrire</span>
                     </button>
                   </div>
 
+                  {/* Métriques clés */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
                     {[
                       { val: '+150', lbl: 'Séminaires organisés' },
@@ -488,75 +385,80 @@ export default function App() {
                       { val: 'Clé en main', lbl: 'Accompagnement' },
                       { val: '98%', lbl: 'Satisfaction clients' },
                     ].map((k, i) => (
-                      <div key={i} className="bg-white/80 border border-emerald-100 rounded-2xl p-3 text-center shadow-sm">
-                        <div className="text-base sm:text-lg font-extrabold text-[#0B4619]">{k.val}</div>
-                        <div className="text-[11px] font-semibold text-gray-500">{k.lbl}</div>
+                      <div
+                        key={i}
+                        className="bg-white/90 border border-emerald-950/10 rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(7,51,23,0.03)]"
+                      >
+                        <div className="text-lg sm:text-xl font-extrabold font-mono text-[#073317]">{k.val}</div>
+                        <div className="text-[11px] font-semibold text-gray-500 mt-0.5">{k.lbl}</div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Carte Flottante Séminaire Phare */}
-                <div className="lg:col-span-6 relative flex justify-center items-center py-6">
+                {/* Colonne droite : Carte Séminaire Phare */}
+                <div className="lg:col-span-5 relative flex justify-center items-center py-4 lg:py-6">
                   <div className="relative w-full max-w-md animate-float-slow">
-                    <div className="rounded-3xl bg-gradient-to-br from-[#0B4619] via-[#0D5221] to-[#13692C] p-6 sm:p-8 shadow-2xl border border-[#76C043]/35 text-white relative overflow-hidden">
-                      <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#76C043]/25 rounded-full blur-2xl" />
+                    <div className="rounded-3xl bg-gradient-to-br from-[#073317] via-[#0B4619] to-[#115C26] p-6 sm:p-8 shadow-2xl border border-[#8ED448]/30 text-white relative overflow-hidden">
+                      <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#8ED448]/20 rounded-full blur-2xl" />
 
-                      <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center justify-between mb-5 relative z-10">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#65B32E] text-white text-xs font-bold">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Prochain Séminaire Phare</span>
                         </span>
-                        <span className="text-xs font-mono text-emerald-200">2 Jours</span>
+                        <span className="text-xs font-mono text-emerald-200 bg-white/10 px-2.5 py-1 rounded-full">
+                          {featuredSeminar.duration}
+                        </span>
                       </div>
 
-                      <h2 className="text-xl sm:text-2xl font-extrabold leading-snug mb-3">
-                        Efficacité Énergétique, Froid Industriel &amp; Nouveaux Fluides Frigorigènes
+                      <h2 className="text-xl sm:text-2xl font-extrabold leading-snug mb-4 relative z-10">
+                        {featuredSeminar.title}
                       </h2>
 
-                      <div className="space-y-2 text-xs sm:text-sm text-emerald-100 mb-6">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-[#8ED448]" />
-                          <span>18 - 19 Janvier 2027</span>
+                      <div className="space-y-2.5 text-xs sm:text-sm text-emerald-100 mb-6 relative z-10 bg-white/5 p-4 rounded-2xl border border-white/10">
+                        <div className="flex items-center gap-2.5">
+                          <Calendar className="w-4 h-4 text-[#8ED448] shrink-0" />
+                          <span>{featuredSeminar.nextDate}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-[#8ED448]" />
-                          <span>Hôtel &amp; Centre de Conférences — Tunis</span>
+                        <div className="flex items-center gap-2.5">
+                          <MapPin className="w-4 h-4 text-[#8ED448] shrink-0" />
+                          <span>{featuredSeminar.format}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Award className="w-4 h-4 text-[#8ED448]" />
-                          <span>Attestation de participation &amp; support technique</span>
+                        <div className="flex items-center gap-2.5">
+                          <Award className="w-4 h-4 text-[#8ED448] shrink-0" />
+                          <span>Attestation &amp; support technique inclus</span>
                         </div>
                       </div>
 
                       <button
                         type="button"
                         onClick={() =>
-                          handleSelectProgramForReg(CATALOGUE_DATA[0].title, 'Séminaire / Inter-entreprise')
+                          handleSelectProgramForReg(featuredSeminar.title, 'Séminaire / Inter-entreprise')
                         }
-                        className="w-full py-3.5 rounded-xl bg-white hover:bg-[#8ED448] text-[#0B4619] font-extrabold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md"
+                        className="w-full py-3.5 rounded-xl bg-white hover:bg-[#8ED448] text-[#073317] font-extrabold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md relative z-10"
                       >
                         <span>Réserver ma place / Devis groupe</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -top-6 -left-8 animate-float-medium">
+                    <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -top-5 -left-6 animate-float-medium">
                       <div className="w-10 h-10 rounded-xl bg-[#65B32E]/15 flex items-center justify-center">
                         <Building2 className="w-5 h-5 text-[#65B32E]" />
                       </div>
                       <div>
-                        <div className="text-sm font-extrabold text-[#0B4619]">Inter &amp; Intra-Entreprise</div>
+                        <div className="text-xs font-extrabold text-[#073317]">Inter &amp; Intra-Entreprise</div>
                         <div className="text-[11px] text-gray-500">Sur-mesure &amp; Éligible TFP</div>
                       </div>
                     </div>
 
-                    <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -bottom-6 -right-6 animate-float-reverse">
-                      <div className="w-10 h-10 rounded-xl bg-[#0B4619] flex items-center justify-center text-[#8ED448]">
+                    <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -bottom-5 -right-4 animate-float-reverse">
+                      <div className="w-10 h-10 rounded-xl bg-[#073317] flex items-center justify-center text-[#8ED448]">
                         <Handshake className="w-5 h-5" />
                       </div>
                       <div>
-                        <div className="text-sm font-extrabold text-[#0B4619]">Assistance Clé en Main</div>
+                        <div className="text-xs font-extrabold text-[#073317]">Assistance Clé en Main</div>
                         <div className="text-[11px] text-gray-500">Logistique, experts &amp; suivi</div>
                       </div>
                     </div>
@@ -566,11 +468,11 @@ export default function App() {
             </div>
           </section>
 
-          {/* 3. BANDEAU DES 4 PILIERS */}
-          <section className="relative bg-gradient-to-r from-[#0B4619] via-[#0D5221] to-[#0B4619] text-white py-14 sm:py-16">
-            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#76C043] via-[#65B32E] to-[#76C043]" />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* 2. BANDEAU DES 4 PILIERS */}
+          <section className="relative bg-[#073317] text-white py-14 sm:py-16 border-y border-[#65B32E]/30">
+            <div className="absolute inset-0 bg-editorial-grid-dark pointer-events-none" />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
                 {[
                   {
                     icon: Laptop,
@@ -595,39 +497,50 @@ export default function App() {
                 ].map((pillar, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col items-center text-center group p-4 rounded-2xl hover:bg-white/5 transition-colors"
+                    className="flex flex-col items-start text-left group p-5 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#8ED448]/50 transition-colors"
                   >
-                    <div className="w-16 h-16 rounded-full border-2 border-[#76C043] bg-white/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                      <pillar.icon className="w-7 h-7 text-white" />
+                    <div className="w-12 h-12 rounded-xl border border-[#8ED448]/40 bg-[#65B32E]/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                      <pillar.icon className="w-6 h-6 text-[#8ED448]" />
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-1.5">{pillar.title}</h3>
-                    <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">{pillar.desc}</p>
+                    <h3 className="text-base font-bold text-white mb-1.5">{pillar.title}</h3>
+                    <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">{pillar.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 4. NOS PÔLES D'ACTIVITÉ & ASSISTANCE */}
-          <section id="services" className="py-20 bg-white border-b border-emerald-100">
+          {/* 3. NOS PÔLES D'ACTIVITÉ & ASSISTANCE */}
+          <section id="services" className="py-20 lg:py-24 bg-white border-b border-emerald-950/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-2xl mx-auto mb-14">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
-                  Notre Cœur de Métier
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B4619] mt-2">
-                  Nos Pôles d'Activité &amp; Assistance
-                </h2>
-                <p className="text-gray-600 mt-3 text-sm sm:text-base">
-                  Nous accompagnons les entreprises, institutions et professionnels à travers trois expertises
-                  complémentaires.
-                </p>
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div className="max-w-2xl">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
+                    Notre Cœur de Métier
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
+                    Nos Pôles d'Activité &amp; Assistance
+                  </h2>
+                  <p className="text-gray-600 mt-3 text-sm sm:text-base">
+                    Nous accompagnons les entreprises, institutions et professionnels à travers trois expertises
+                    complémentaires.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('inscription')}
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#073317] hover:text-[#65B32E] transition-colors cursor-pointer shrink-0"
+                >
+                  <span>Parler à un conseiller formation</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {[
                   {
-                    icon: Presentation,
+                    num: '01',
+                    illustration: SeminarIllustration,
                     title: 'Organisation de Séminaires & Colloques',
                     desc: "Conception thématique, logistique hôtelière complète, mobilisation d'intervenants experts, gestion des participants et couverture événementielle.",
                     points: [
@@ -638,7 +551,8 @@ export default function App() {
                     actionCat: 'Séminaires & Colloques',
                   },
                   {
-                    icon: Clock,
+                    num: '02',
+                    illustration: TrainingIllustration,
                     title: 'Formations Courte Durée',
                     desc: "Sessions intensives de 2 à 5 jours en inter-entreprise ou intra-entreprise, orientées vers l'acquisition rapide de savoir-faire opérationnels.",
                     points: [
@@ -649,7 +563,8 @@ export default function App() {
                     actionCat: 'Formations Courte Durée',
                   },
                   {
-                    icon: Handshake,
+                    num: '03',
+                    illustration: ConsultingIllustration,
                     title: 'Assistance & Conseil aux Entreprises',
                     desc: 'Ingénierie de formation, diagnostic des besoins en compétences, montage de dossiers de financement (TFP) et accompagnement organisationnel.',
                     points: [
@@ -659,51 +574,102 @@ export default function App() {
                     ],
                     actionCat: 'Assistance & Conseil',
                   },
-                ].map((pole, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-[#F4F9F4] rounded-3xl p-8 border border-emerald-100 anti-gravity-hover flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="w-14 h-14 rounded-2xl bg-[#0B4619] text-[#8ED448] flex items-center justify-center mb-6 shadow-md">
-                        <pole.icon className="w-7 h-7" />
-                      </div>
-                      <h3 className="text-xl font-extrabold text-[#0B4619] mb-3">{pole.title}</h3>
-                      <p className="text-sm text-gray-600 leading-relaxed mb-5">{pole.desc}</p>
-                      <ul className="space-y-2.5 mb-6">
-                        {pole.points.map((pt, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs sm:text-sm font-medium text-gray-700">
-                            <CheckCircle2 className="w-4 h-4 text-[#65B32E] shrink-0 mt-0.5" />
-                            <span>{pt}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(pole.actionCat);
-                        scrollToSection('catalogue');
-                      }}
-                      className="inline-flex items-center gap-2 text-sm font-bold text-[#0B4619] hover:text-[#65B32E] transition-colors cursor-pointer"
+                ].map((pole) => {
+                  const Illustration = pole.illustration;
+                  return (
+                    <div
+                      key={pole.num}
+                      className="bg-[#F7FAF7] rounded-3xl p-7 border border-emerald-950/10 premium-card-hover flex flex-col justify-between"
                     >
-                      <span>Voir les programmes associés</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="font-mono text-xs font-bold text-[#65B32E] bg-white px-3 py-1 rounded-full border border-emerald-950/10">
+                            PÔLE {pole.num}
+                          </span>
+                        </div>
+                        <div className="mb-6">
+                          <Illustration />
+                        </div>
+                        <h3 className="text-xl font-extrabold text-[#073317] mb-3">{pole.title}</h3>
+                        <p className="text-sm text-gray-600 leading-relaxed mb-5">{pole.desc}</p>
+                        <ul className="space-y-2.5 mb-6">
+                          {pole.points.map((pt, i) => (
+                            <li key={i} className="flex items-start gap-2 text-xs sm:text-sm font-medium text-gray-700">
+                              <CheckCircle2 className="w-4 h-4 text-[#65B32E] shrink-0 mt-0.5" />
+                              <span>{pt}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory(pole.actionCat);
+                          scrollToSection('catalogue');
+                        }}
+                        className="inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white border border-emerald-950/10 text-sm font-bold text-[#073317] hover:bg-[#073317] hover:text-white transition-all cursor-pointer"
+                      >
+                        <span>Voir les programmes associés</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
 
+          {/* 4. MÉTHODOLOGIE D'ACCOMPAGNEMENT & ORIENTATEUR EXPRESS */}
+          <section id="methode" className="py-20 bg-[#F7FAF7] border-b border-emerald-950/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
+                  Ingénierie &amp; Accompagnement
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
+                  Un parcours structuré, de l'audit à la certification
+                </h2>
+                <p className="text-gray-600 mt-3 text-sm sm:text-base">
+                  Chaque intervention suit une méthodologie rigoureuse pour garantir un retour opérationnel mesurable.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {METHODOLOGY_STEPS.map((step) => (
+                  <div
+                    key={step.num}
+                    className="bg-white rounded-2xl p-6 border border-emerald-950/10 shadow-[0_2px_12px_rgba(7,51,23,0.03)] relative"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="w-10 h-10 rounded-xl bg-[#073317] text-[#8ED448] font-mono font-bold text-sm flex items-center justify-center">
+                        {step.num}
+                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#65B32E]">
+                        {step.subtitle}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-extrabold text-[#073317] mb-2">{step.title}</h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">{step.description}</p>
+                  </div>
+                ))}
+              </div>
+
+              <QuickAdvisor
+                programs={programs}
+                onSelectProgram={(prog) => setSelectedProgramModal(prog)}
+                onApplyRecommendation={(title, fmt, prof) => handleSelectProgramForReg(title, fmt, prof)}
+              />
+            </div>
+          </section>
+
           {/* 5. CATALOGUE INTERACTIF */}
-          <section id="catalogue" className="py-20 lg:py-24">
+          <section id="catalogue" className="py-20 lg:py-24 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-2xl mx-auto mb-12">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
                   Programmes &amp; Prestations
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B4619] mt-2">
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
                   Catalogue Séminaires &amp; Formations
                 </h2>
                 <p className="text-gray-600 mt-3 text-sm sm:text-base">
@@ -711,70 +677,98 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-10 bg-white p-3 rounded-2xl shadow-sm border border-emerald-100">
+              {/* Barre filtres avec compteurs */}
+              <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-10 bg-[#F7FAF7] p-3 rounded-2xl border border-emerald-950/10">
                 <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                  {['Tous', 'Séminaires & Colloques', 'Formations Courte Durée', 'Assistance & Conseil'].map((cat) => (
+                  {CATEGORIES.map((cat) => (
                     <button
                       type="button"
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
-                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                         selectedCategory === cat
-                          ? 'bg-[#0B4619] text-white shadow'
-                          : 'bg-emerald-50/70 text-[#0B4619] hover:bg-emerald-100'
+                          ? 'bg-[#073317] text-white shadow'
+                          : 'bg-white text-[#073317] border border-emerald-950/10 hover:bg-emerald-50'
                       }`}
                     >
-                      {cat}
+                      <span>{cat}</span>
+                      <span
+                        className={`text-[11px] font-mono px-1.5 py-0.2 rounded-full ${
+                          selectedCategory === cat ? 'bg-white/15 text-[#8ED448]' : 'bg-emerald-50 text-[#65B32E]'
+                        }`}
+                      >
+                        {categoryCounts[cat] ?? 0}
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="relative w-full lg:w-72">
+                <div className="relative w-full lg:w-80">
                   <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Rechercher un thème..."
+                    placeholder="Rechercher un thème, mot-clé..."
                     aria-label="Rechercher un programme dans le catalogue"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F4F9F4] border border-emerald-200/70 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                    className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-emerald-950/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                   />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Effacer la recherche"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
 
               {filteredCatalogue.length === 0 ? (
-                <div className="text-center py-16 bg-white rounded-3xl border border-emerald-100">
-                  <p className="text-gray-500 font-medium">Aucun programme ne correspond à votre recherche.</p>
+                <div className="text-center py-16 bg-[#F7FAF7] rounded-3xl border border-emerald-950/10 space-y-4">
+                  <p className="text-gray-600 font-medium">Aucun programme ne correspond à votre recherche.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('Tous');
+                      setSearchQuery('');
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-[#073317] text-white text-sm font-bold hover:bg-[#65B32E] transition-colors cursor-pointer"
+                  >
+                    Afficher tous les programmes
+                  </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                   {filteredCatalogue.map((item) => (
-                    <div
+                    <article
                       key={item.id}
-                      className="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm anti-gravity-hover flex flex-col justify-between"
+                      className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-[0_2px_14px_rgba(7,51,23,0.04)] premium-card-hover flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-4">
                           <span
                             className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${
                               item.category === 'Séminaires & Colloques'
-                                ? 'bg-[#0B4619] text-white'
+                                ? 'bg-[#073317] text-white'
                                 : item.category === 'Formations Courte Durée'
                                   ? 'bg-[#65B32E] text-white'
-                                  : 'bg-emerald-100 text-[#0B4619]'
+                                  : 'bg-emerald-100 text-[#073317]'
                             }`}
                           >
                             {item.category}
                           </span>
-                          <span className="text-[11px] font-bold text-[#65B32E] bg-[#F4F9F4] px-2.5 py-1 rounded-full">
+                          <span className="text-[11px] font-bold text-[#65B32E] bg-[#F7FAF7] border border-emerald-950/10 px-2.5 py-1 rounded-full">
                             {item.badge}
                           </span>
                         </div>
 
-                        <h3 className="text-lg font-extrabold text-[#0B4619] leading-snug mb-2.5">{item.title}</h3>
+                        <h3 className="text-lg font-extrabold text-[#073317] leading-snug mb-2.5">{item.title}</h3>
                         <p className="text-sm text-gray-600 leading-relaxed mb-5">{item.description}</p>
 
-                        <div className="space-y-2 text-xs text-gray-600 bg-[#F4F9F4] p-4 rounded-2xl mb-6">
+                        <div className="space-y-2 text-xs text-gray-600 bg-[#F7FAF7] p-4 rounded-2xl mb-6 border border-emerald-950/5">
                           <div className="flex items-center gap-2">
                             <Clock className="w-4 h-4 text-[#65B32E] shrink-0" />
                             <span>
@@ -799,34 +793,34 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setSelectedProgramModal(item)}
-                        className="w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-[#0B4619] text-[#0B4619] hover:text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-[#073317] text-[#073317] hover:text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Voir les détails &amp; programme</span>
                         <ChevronRight className="w-4 h-4" />
                       </button>
-                    </div>
+                    </article>
                   ))}
                 </div>
               )}
             </div>
           </section>
 
-          {/* AGENDA DES PROCHAINS SÉMINAIRES */}
-          <section id="agenda" className="py-16 bg-white border-y border-emerald-100">
+          {/* 6. AGENDA DES PROCHAINS SÉMINAIRES */}
+          <section id="agenda" className="py-16 bg-[#F7FAF7] border-t border-emerald-950/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
                     Calendrier Événementiel
                   </span>
-                  <h2 className="text-3xl font-extrabold text-[#0B4619] mt-1">
+                  <h2 className="text-3xl font-extrabold text-[#073317] mt-1">
                     Agenda des Prochains Séminaires
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => scrollToSection('inscription')}
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#0B4619] hover:text-[#65B32E] cursor-pointer"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#073317] hover:text-[#65B32E] cursor-pointer"
                 >
                   <span>Organiser un séminaire privé pour votre entreprise</span>
                   <ArrowRight className="w-4 h-4" />
@@ -837,39 +831,57 @@ export default function App() {
                 {upcomingSeminars.map((sem) => (
                   <div
                     key={sem.id}
-                    className="p-6 rounded-3xl bg-[#F4F9F4] border border-emerald-100 flex flex-col justify-between gap-4 anti-gravity-hover"
+                    className="p-6 rounded-3xl bg-white border border-emerald-950/10 flex flex-col justify-between gap-5 premium-card-hover"
                   >
                     <div>
-                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B4619] bg-white px-3 py-1.5 rounded-full border border-emerald-200 mb-4">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#073317] bg-[#F7FAF7] px-3 py-1.5 rounded-full border border-emerald-950/10 mb-4">
                         <Calendar className="w-3.5 h-3.5 text-[#65B32E]" />
                         <span>{sem.nextDate}</span>
                       </div>
-                      <h3 className="text-base font-extrabold text-[#0B4619] leading-snug mb-2">{sem.title}</h3>
+                      <h3 className="text-base font-extrabold text-[#073317] leading-snug mb-2">{sem.title}</h3>
                       <p className="text-xs text-gray-600">
                         {sem.format} • {sem.duration}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectProgramForReg(sem.title, 'Séminaire / Inter-entreprise')}
-                      className="w-full py-2.5 rounded-xl bg-[#0B4619] hover:bg-[#65B32E] text-white text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      S'inscrire / Demander un devis
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectProgramForReg(sem.title, 'Séminaire / Inter-entreprise')}
+                        className="flex-1 py-2.5 px-3 rounded-xl bg-[#073317] hover:bg-[#65B32E] text-white text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        S'inscrire / Devis
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProgramModal(sem)}
+                        className="py-2.5 px-3 rounded-xl bg-[#F7FAF7] hover:bg-emerald-50 border border-emerald-950/10 text-[#073317] text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        Détails
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 6. FORMULAIRE D'INSCRIPTION & DEMANDE DE DEVIS */}
-          <section id="inscription" className="py-20 lg:py-24">
+          {/* 7. ESPACE GALERIE */}
+          <GallerySection
+            photos={galleryPhotos}
+            onOpenAdminGallery={() => openAdminView('galerie')}
+          />
+
+          {/* 8. FAQ ACCORDÉON */}
+          <FaqSection />
+
+          {/* 8. FORMULAIRE D'INSCRIPTION & DEMANDE DE DEVIS */}
+          <section id="inscription" className="py-20 lg:py-24 bg-white border-t border-emerald-950/10">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-10">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
                   Inscriptions &amp; Devis Sur-Mesure
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B4619] mt-2">
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
                   S'inscrire ou Demander un Devis
                 </h2>
                 <p className="text-gray-600 mt-2 text-sm sm:text-base">
@@ -877,7 +889,7 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-emerald-100">
+              <div className="bg-[#F7FAF7] rounded-3xl p-6 sm:p-10 shadow-xl border border-emerald-950/10">
                 {!isFirebaseConfigured && !regSuccessDossier && (
                   <div className="mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
@@ -890,19 +902,19 @@ export default function App() {
                 )}
 
                 {regSuccessDossier ? (
-                  <div className="text-center py-8 space-y-5">
-                    <div className="w-20 h-20 rounded-full bg-emerald-100 text-[#0B4619] flex items-center justify-center mx-auto">
+                  <div className="text-center py-8 space-y-5 bg-white rounded-2xl p-6 border border-emerald-100">
+                    <div className="w-20 h-20 rounded-full bg-emerald-100 text-[#073317] flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-11 h-11 text-[#65B32E]" />
                     </div>
-                    <h3 className="text-2xl font-extrabold text-[#0B4619]">Demande Enregistrée avec Succès !</h3>
+                    <h3 className="text-2xl font-extrabold text-[#073317]">Demande Enregistrée avec Succès !</h3>
                     <p className="text-gray-600 max-w-md mx-auto text-sm sm:text-base">
                       Merci <strong>{regSuccessDossier.nomComplet}</strong>. Votre demande ({regSuccessDossier.profil})
-                      pour <strong className="text-[#0B4619]">{regSuccessDossier.programme}</strong> a bien été
+                      pour <strong className="text-[#073317]">{regSuccessDossier.programme}</strong> a bien été
                       enregistrée.
                     </p>
-                    <div className="inline-block bg-[#F4F9F4] border-2 border-dashed border-[#65B32E] px-8 py-4 rounded-2xl">
+                    <div className="inline-block bg-[#F7FAF7] border-2 border-dashed border-[#65B32E] px-8 py-4 rounded-2xl">
                       <div className="text-xs uppercase font-bold text-gray-500">Votre Numéro de Dossier</div>
-                      <div className="text-2xl sm:text-3xl font-mono font-extrabold text-[#0B4619] mt-1">
+                      <div className="text-2xl sm:text-3xl font-mono font-extrabold text-[#073317] mt-1">
                         {regSuccessDossier.dossierNumber}
                       </div>
                     </div>
@@ -925,14 +937,14 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setRegSuccessDossier(null)}
-                        className="px-6 py-3 rounded-xl bg-[#0B4619] text-white font-bold text-sm hover:bg-[#65B32E] transition-colors cursor-pointer"
+                        className="px-6 py-3 rounded-xl bg-[#073317] text-white font-bold text-sm hover:bg-[#65B32E] transition-colors cursor-pointer"
                       >
                         Effectuer une autre demande
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleInscriptionSubmit} className="space-y-5">
+                  <form onSubmit={handleInscriptionSubmit} className="space-y-5 bg-white p-6 sm:p-8 rounded-2xl border border-emerald-950/10">
                     <div>
                       <span className="block text-xs font-bold uppercase text-gray-600 mb-2">Vous êtes : *</span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -941,7 +953,7 @@ export default function App() {
                           onClick={() => setRegForm({ ...regForm, profil: 'Entreprise' })}
                           className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl border-2 font-bold text-sm transition-all cursor-pointer ${
                             regForm.profil === 'Entreprise'
-                              ? 'border-[#0B4619] bg-emerald-50 text-[#0B4619]'
+                              ? 'border-[#073317] bg-emerald-50 text-[#073317]'
                               : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-200'
                           }`}
                         >
@@ -953,7 +965,7 @@ export default function App() {
                           onClick={() => setRegForm({ ...regForm, profil: 'Particulier' })}
                           className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl border-2 font-bold text-sm transition-all cursor-pointer ${
                             regForm.profil === 'Particulier'
-                              ? 'border-[#0B4619] bg-emerald-50 text-[#0B4619]'
+                              ? 'border-[#073317] bg-emerald-50 text-[#073317]'
                               : 'border-gray-200 bg-white text-gray-600 hover:border-emerald-200'
                           }`}
                         >
@@ -964,7 +976,7 @@ export default function App() {
                     </div>
 
                     {regForm.profil === 'Entreprise' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#F7FAF7] border border-emerald-100">
                         <div className="sm:col-span-2">
                           <label htmlFor="reg-entreprise" className="block text-xs font-bold uppercase text-gray-600 mb-1.5">
                             Nom de l'Entreprise / Organisme *
@@ -1008,7 +1020,7 @@ export default function App() {
                           value={regForm.nom}
                           onChange={(e) => setRegForm({ ...regForm, nom: e.target.value })}
                           placeholder="Votre nom"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         />
                       </div>
                       <div>
@@ -1022,7 +1034,7 @@ export default function App() {
                           value={regForm.prenom}
                           onChange={(e) => setRegForm({ ...regForm, prenom: e.target.value })}
                           placeholder="Votre prénom"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         />
                       </div>
                       <div>
@@ -1035,7 +1047,7 @@ export default function App() {
                           value={regForm.fonction}
                           onChange={(e) => setRegForm({ ...regForm, fonction: e.target.value })}
                           placeholder="Ex: Resp. RH, Ingénieur..."
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         />
                       </div>
                     </div>
@@ -1052,7 +1064,7 @@ export default function App() {
                           value={regForm.telephone}
                           onChange={(e) => setRegForm({ ...regForm, telephone: e.target.value })}
                           placeholder="Ex: 54 123 456"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         />
                       </div>
                       <div>
@@ -1066,7 +1078,7 @@ export default function App() {
                           value={regForm.email}
                           onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
                           placeholder="exemple@entreprise.tn"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         />
                       </div>
                     </div>
@@ -1080,9 +1092,9 @@ export default function App() {
                           id="reg-prog"
                           value={regForm.programme}
                           onChange={(e) => setRegForm({ ...regForm, programme: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm font-semibold text-[#0B4619] focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm font-semibold text-[#073317] focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         >
-                          {CATALOGUE_DATA.map((item) => (
+                          {programs.map((item) => (
                             <option key={item.id} value={item.title}>
                               [{item.category}] {item.title}
                             </option>
@@ -1097,7 +1109,7 @@ export default function App() {
                           id="reg-format"
                           value={regForm.formatSouhaite}
                           onChange={(e) => setRegForm({ ...regForm, formatSouhaite: e.target.value })}
-                          className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                         >
                           <option value="Séminaire / Inter-entreprise">Séminaire / Inter-entreprise</option>
                           <option value="Intra-entreprise (Dans vos locaux / Hôtel)">
@@ -1120,14 +1132,14 @@ export default function App() {
                         value={regForm.message}
                         onChange={(e) => setRegForm({ ...regForm, message: e.target.value })}
                         placeholder="Décrivez vos attentes ou posez vos questions..."
-                        className="w-full px-4 py-3 rounded-xl bg-[#F4F9F4] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={regSubmitting}
-                      className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#0B4619] to-[#0D5221] hover:from-[#0D5221] hover:to-[#65B32E] text-white font-extrabold text-base shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                      className="w-full py-4 rounded-2xl bg-[#073317] hover:bg-[#65B32E] text-white font-extrabold text-base shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                     >
                       {regSubmitting ? (
                         <>
@@ -1151,8 +1163,8 @@ export default function App() {
             </div>
           </section>
 
-          {/* 7. SECTION CONTACT */}
-          <section id="contact" className="py-20 bg-white border-t border-emerald-100">
+          {/* 9. SECTION CONTACT */}
+          <section id="contact" className="py-20 bg-[#F7FAF7] border-t border-emerald-950/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 <div className="lg:col-span-5 space-y-6">
@@ -1160,7 +1172,7 @@ export default function App() {
                     <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
                       Contact &amp; Assistance
                     </span>
-                    <h2 className="text-3xl font-extrabold text-[#0B4619] mt-2">Parlons de votre projet</h2>
+                    <h2 className="text-3xl font-extrabold text-[#073317] mt-2">Parlons de votre projet</h2>
                     <p className="text-sm text-gray-600 mt-2">
                       Besoin d'organiser un séminaire, de planifier une formation courte durée ou d'un accompagnement
                       TFP ? Contactez notre équipe.
@@ -1168,13 +1180,13 @@ export default function App() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F4F9F4] border border-emerald-100">
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-emerald-950/10">
                       <div className="w-11 h-11 rounded-xl bg-[#65B32E] text-white flex items-center justify-center shrink-0">
                         <Phone className="w-5 h-5" />
                       </div>
                       <div>
                         <div className="text-xs font-bold uppercase text-gray-500">Téléphones &amp; WhatsApp</div>
-                        <div className="text-sm sm:text-base font-extrabold text-[#0B4619] mt-0.5 flex flex-wrap gap-x-2">
+                        <div className="text-sm sm:text-base font-extrabold text-[#073317] mt-0.5 flex flex-wrap gap-x-2">
                           {SITE_CONTACT.phones.map((p, idx) => (
                             <React.Fragment key={p.href}>
                               <a href={p.href} className="hover:text-[#65B32E] transition-colors">
@@ -1187,23 +1199,23 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F4F9F4] border border-emerald-100">
-                      <div className="w-11 h-11 rounded-xl bg-[#0B4619] text-[#8ED448] flex items-center justify-center shrink-0">
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-emerald-950/10">
+                      <div className="w-11 h-11 rounded-xl bg-[#073317] text-[#8ED448] flex items-center justify-center shrink-0">
                         <Mail className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold uppercase text-gray-500">Email Officiel</div>
                         <a
                           href={`mailto:${SITE_CONTACT.email}`}
-                          className="text-sm font-bold text-[#0B4619] hover:text-[#65B32E] break-all"
+                          className="text-sm font-bold text-[#073317] hover:text-[#65B32E] break-all"
                         >
                           {SITE_CONTACT.email}
                         </a>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-[#F4F9F4] border border-emerald-100">
-                      <div className="w-11 h-11 rounded-xl bg-[#0B4619] text-[#8ED448] flex items-center justify-center shrink-0">
+                    <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-emerald-950/10">
+                      <div className="w-11 h-11 rounded-xl bg-[#073317] text-[#8ED448] flex items-center justify-center shrink-0">
                         <Globe className="w-5 h-5" />
                       </div>
                       <div>
@@ -1212,7 +1224,7 @@ export default function App() {
                           href={SITE_CONTACT.website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm font-bold text-[#0B4619] hover:text-[#65B32E] transition-colors"
+                          className="text-sm font-bold text-[#073317] hover:text-[#65B32E] transition-colors"
                         >
                           {SITE_CONTACT.websiteDisplay}
                         </a>
@@ -1244,9 +1256,9 @@ export default function App() {
                 <div className="lg:col-span-7">
                   <form
                     onSubmit={handleContactSubmit}
-                    className="bg-[#F4F9F4] p-6 sm:p-8 rounded-3xl border border-emerald-100 space-y-4"
+                    className="bg-white p-6 sm:p-8 rounded-3xl border border-emerald-950/10 shadow-sm space-y-4"
                   >
-                    <h3 className="text-xl font-extrabold text-[#0B4619] mb-2">Message Rapide / Assistance</h3>
+                    <h3 className="text-xl font-extrabold text-[#073317] mb-2">Message Rapide / Assistance</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
                         required
@@ -1255,7 +1267,7 @@ export default function App() {
                         value={contactForm.nom}
                         onChange={(e) => setContactForm({ ...contactForm, nom: e.target.value })}
                         placeholder="Votre Nom / Entreprise *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                       />
                       <input
                         required
@@ -1264,7 +1276,7 @@ export default function App() {
                         value={contactForm.telephone}
                         onChange={(e) => setContactForm({ ...contactForm, telephone: e.target.value })}
                         placeholder="Téléphone *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1275,7 +1287,7 @@ export default function App() {
                         value={contactForm.email}
                         onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
                         placeholder="Adresse Email *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                       />
                       <input
                         required
@@ -1284,7 +1296,7 @@ export default function App() {
                         value={contactForm.sujet}
                         onChange={(e) => setContactForm({ ...contactForm, sujet: e.target.value })}
                         placeholder="Objet (Séminaire, Intra, TFP...) *"
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                       />
                     </div>
                     <textarea
@@ -1294,12 +1306,12 @@ export default function App() {
                       value={contactForm.message}
                       onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
                       placeholder="Votre message..."
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
+                      className="w-full px-4 py-3 rounded-xl bg-[#F7FAF7] border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#65B32E]"
                     />
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="inline-flex items-center justify-center gap-2 bg-[#0B4619] hover:bg-[#65B32E] text-white font-bold px-7 py-3.5 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 bg-[#073317] hover:bg-[#65B32E] text-white font-bold px-7 py-3.5 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
                       <span>{contactSubmitting ? 'Envoi...' : 'Envoyer le message'}</span>
@@ -1313,107 +1325,25 @@ export default function App() {
       )}
 
       {/* FOOTER */}
-      <footer className="bg-[#0B4619] text-emerald-100 pt-14 pb-8 border-t-4 border-[#65B32E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
-            <div className="space-y-4">
-              <DuoLogo lightText />
-              <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-xs">
-                Technologie et savoir-faire, en Duo vers l'excellence. Société d'assistance, d'organisation de séminaires
-                et de formations professionnelles de courte durée en Tunisie.
-              </p>
-            </div>
+      <Footer
+        onScrollToSection={scrollToSection}
+        onSelectCategory={setSelectedCategory}
+        onOpenLegal={() => setLegalModalOpen(true)}
+      />
 
-            <div>
-              <h4 className="font-bold text-white mb-4">Navigation</h4>
-              <ul className="space-y-2 text-sm">
-                {[
-                  { id: 'services', label: 'Services & Assistance' },
-                  { id: 'catalogue', label: 'Catalogue Séminaires & Formations' },
-                  { id: 'agenda', label: 'Agenda des Séminaires' },
-                  { id: 'inscription', label: 'Inscription / Demande de Devis' },
-                ].map((nav) => (
-                  <li key={nav.id}>
-                    <a
-                      href={`#${nav.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection(nav.id);
-                      }}
-                      className="hover:text-[#76C043] transition-colors"
-                    >
-                      {nav.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-white mb-4">Coordonnées</h4>
-              <ul className="space-y-2.5 text-sm">
-                <li className="flex items-start gap-2">
-                  <Phone className="w-4 h-4 text-[#76C043] shrink-0 mt-0.5" />
-                  <span className="flex flex-wrap gap-x-1.5">
-                    {SITE_CONTACT.phones.map((p, idx) => (
-                      <React.Fragment key={p.href}>
-                        <a href={p.href} className="hover:text-[#76C043] transition-colors">
-                          {p.display}
-                        </a>
-                        {idx < SITE_CONTACT.phones.length - 1 && <span className="text-white/40">/</span>}
-                      </React.Fragment>
-                    ))}
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-[#76C043] shrink-0" />
-                  <a href={`mailto:${SITE_CONTACT.email}`} className="break-all hover:text-[#76C043] transition-colors">
-                    {SITE_CONTACT.email}
-                  </a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#76C043] shrink-0" />
-                  <a
-                    href={SITE_CONTACT.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#76C043] transition-colors"
-                  >
-                    {SITE_CONTACT.websiteDisplay}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-200/70">
-            <p>© {new Date().getFullYear()} DUO FORMATION - TECHNOLOGIE PLUS. Tous droits réservés.</p>
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setLegalModalOpen(true)}
-                className="hover:text-white underline cursor-pointer"
-              >
-                Mentions légales &amp; Confidentialité
-              </button>
-              <span className="hidden sm:inline">•</span>
-              <span className="hidden sm:inline">Tunisie</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-
-      {/* BOUTON FLOTTANT WHATSAPP */}
-      <a
-        href={`https://wa.me/${SITE_CONTACT.whatsappNumber}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Contactez-nous sur WhatsApp : 54 392 445"
-        aria-label="Contacter DUO Formation sur WhatsApp"
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-2xl flex items-center justify-center transition-transform hover:scale-110 animate-float-medium"
-      >
-        <WhatsAppIcon className="w-7 h-7" />
-      </a>
+      {/* BOUTON FLOTTANT WHATSAPP (Uniquement sur le site public) */}
+      {activeView !== 'admin' && (
+        <a
+          href={`https://wa.me/${SITE_CONTACT.whatsappNumber}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Contactez-nous sur WhatsApp : 54 392 445"
+          aria-label="Contacter DUO Formation sur WhatsApp"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-2xl flex items-center justify-center transition-transform hover:scale-110 animate-float-medium"
+        >
+          <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7" />
+        </a>
+      )}
 
       {/* MODALES */}
       <ProgramModal
