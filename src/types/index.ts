@@ -1,0 +1,80 @@
+export type ProgramCategory =
+  | 'Séminaires & Colloques'
+  | 'Formations Courte Durée'
+  | 'Assistance & Conseil';
+
+export interface ProgramItem {
+  id: string;
+  title: string;
+  category: ProgramCategory;
+  duration: string;
+  format: string;
+  nextDate: string;
+  badge: string;
+  publicCible: string;
+  description: string;
+  objectifs: string[];
+  programme: string[];
+}
+
+export type ProfilType = 'Entreprise' | 'Particulier';
+
+export type InscriptionStatus = 'En attente' | 'Devis envoyé' | 'Confirmé' | 'Annulé';
+
+export type MessageStatus = 'Nouveau' | 'Traité';
+
+export interface InscriptionFormData {
+  profil: ProfilType;
+  nom: string;
+  prenom: string;
+  entreprise: string;
+  fonction: string;
+  nbParticipants: string;
+  telephone: string;
+  email: string;
+  programme: string;
+  formatSouhaite: string;
+  message: string;
+}
+
+export interface InscriptionRecord extends InscriptionFormData {
+  id: string;
+  dossierNumber: string;
+  status: InscriptionStatus;
+  createdAt: number;
+  createdDateStr: string;
+}
+
+export interface ContactFormData {
+  nom: string;
+  email: string;
+  telephone: string;
+  sujet: string;
+  message: string;
+}
+
+export interface ContactMessageRecord extends ContactFormData {
+  id: string;
+  status: MessageStatus;
+  createdAt: number;
+  createdDateStr: string;
+}
+
+export interface ToastState {
+  message: string;
+  type: 'success' | 'error';
+}
+
+export interface SuccessDossier {
+  dossierNumber: string;
+  nomComplet: string;
+  programme: string;
+  profil: ProfilType;
+  telephone: string;
+}
+
+export interface DeleteConfirmation {
+  type: 'inscription' | 'message';
+  id: string;
+  label: string;
+}
