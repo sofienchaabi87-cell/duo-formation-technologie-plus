@@ -1,26 +1,24 @@
 import React from 'react';
 import { ArrowUp, Facebook, Globe, Instagram, Mail, Phone } from 'lucide-react';
 import { SITE_CONTACT } from '../data/catalogue';
+import { APP_ROUTES } from '../data/routesMeta';
+import { Link } from '../router/Router';
 import { DuoLogo } from './DuoLogo';
 
 interface FooterProps {
-  onScrollToSection: (sectionId: string) => void;
-  onSelectCategory: (category: string) => void;
-  onOpenLegal: () => void;
+  onOpenLegal?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({
-  onScrollToSection,
-  onSelectCategory,
-  onOpenLegal,
-}) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
   return (
     <footer className="bg-[#073317] text-emerald-100 pt-16 pb-8 border-t-4 border-[#65B32E]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Colonne 1 : Marque */}
           <div className="lg:col-span-3 space-y-4">
-            <DuoLogo lightText />
+            <Link to={APP_ROUTES.home} className="inline-block" aria-label="Accueil DUO Formation">
+              <DuoLogo lightText />
+            </Link>
             <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-sm">
               Technologie et savoir-faire, en Duo vers l'excellence. Organisme tunisien d'assistance aux entreprises,
               d'organisation de séminaires et de formations professionnelles de courte durée.
@@ -52,24 +50,18 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Navigation</h4>
             <ul className="space-y-2.5 text-sm">
               {[
-                { id: 'accueil', label: 'Accueil' },
-                { id: 'services', label: 'Pôles & Conseil' },
-                { id: 'methode', label: 'Méthode & TFP' },
-                { id: 'agenda', label: 'Agenda Séminaires' },
-                { id: 'galerie', label: 'Espace Galerie' },
-                { id: 'faq', label: 'FAQ' },
+                { to: APP_ROUTES.home, label: 'Accueil' },
+                { to: APP_ROUTES.poles, label: 'Pôles & Conseil' },
+                { to: APP_ROUTES.methode, label: 'Méthode & TFP' },
+                { to: APP_ROUTES.agenda, label: 'Agenda Séminaires' },
+                { to: APP_ROUTES.galerie, label: 'Espace Galerie' },
+                { to: APP_ROUTES.faq, label: 'FAQ' },
+                { to: APP_ROUTES.contact, label: 'Contact' },
               ].map((nav) => (
-                <li key={nav.id}>
-                  <a
-                    href={`#${nav.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onScrollToSection(nav.id);
-                    }}
-                    className="hover:text-[#8ED448] transition-colors"
-                  >
+                <li key={nav.to}>
+                  <Link to={nav.to} className="hover:text-[#8ED448] transition-colors">
                     {nav.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -80,34 +72,24 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Nos Domaines</h4>
             <ul className="space-y-2.5 text-sm">
               {[
-                { cat: 'Séminaires & Colloques', label: 'Séminaires & Colloques' },
-                { cat: 'Formations Courte Durée', label: 'Formations Courtes (2 à 5 j)' },
-                { cat: 'Assistance & Conseil', label: 'Ingénierie & Dossiers TFP' },
+                { to: APP_ROUTES.catalogueSeminaires, label: 'Séminaires & Colloques' },
+                { to: APP_ROUTES.catalogueFormations, label: 'Formations Courtes (2 à 5 j)' },
+                { to: APP_ROUTES.catalogueAssistance, label: 'Ingénierie & Dossiers TFP' },
+                { to: APP_ROUTES.catalogue, label: 'Tout le Catalogue' },
               ].map((item) => (
-                <li key={item.cat}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectCategory(item.cat);
-                      onScrollToSection('catalogue');
-                    }}
-                    className="hover:text-[#8ED448] transition-colors text-left cursor-pointer"
-                  >
+                <li key={item.to}>
+                  <Link to={item.to} className="hover:text-[#8ED448] transition-colors">
                     {item.label}
-                  </button>
+                  </Link>
                 </li>
               ))}
               <li>
-                <a
-                  href="#inscription"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('inscription');
-                  }}
+                <Link
+                  to={APP_ROUTES.inscription}
                   className="hover:text-[#8ED448] transition-colors font-semibold text-[#8ED448]"
                 >
                   Demander un devis sur-mesure
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -156,13 +138,19 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/75">
           <p>© {new Date().getFullYear()} DUO FORMATION - TECHNOLOGIE PLUS. Tous droits réservés.</p>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={onOpenLegal}
-              className="hover:text-white underline cursor-pointer"
-            >
+            <Link to={APP_ROUTES.legal} className="hover:text-white underline">
               Mentions légales &amp; Confidentialité
-            </button>
+            </Link>
+            {onOpenLegal && (
+              <button
+                type="button"
+                onClick={onOpenLegal}
+                className="hover:text-white underline cursor-pointer hidden sm:inline"
+                title="Aperçu rapide des mentions légales"
+              >
+                Aperçu rapide
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

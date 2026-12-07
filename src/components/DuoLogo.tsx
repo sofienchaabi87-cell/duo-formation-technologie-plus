@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { useTheme } from '../context/ThemeContext';
 
 interface DuoLogoProps {
   compact?: boolean;
@@ -11,6 +12,8 @@ export const DuoLogo: React.FC<DuoLogoProps> = ({
   lightText = false,
   animated = false,
 }) => {
+  const { isDark } = useTheme();
+  const useLightPalette = lightText || isDark;
   const uid = useId().replace(/:/g, '');
   const greenGradId = `duoGreenGrad-${uid}`;
   const limeGradId = `duoLimeGrad-${uid}`;
@@ -58,7 +61,7 @@ export const DuoLogo: React.FC<DuoLogoProps> = ({
         <path
           d="M 16 74 A 48 48 0 1 1 104 74"
           pathLength={100}
-          stroke={lightText ? '#8ED448' : '#0B4619'}
+          stroke={useLightPalette ? '#8ED448' : '#0B4619'}
           strokeWidth="3.2"
           strokeLinecap="round"
           fill="none"
@@ -73,8 +76,8 @@ export const DuoLogo: React.FC<DuoLogoProps> = ({
           />
 
           <g transform="translate(27, 17) rotate(-14)">
-            <polygon points="14,0 28,6 14,12 0,6" fill={lightText ? '#FFFFFF' : '#1F2937'} />
-            <path d="M 7 9 L 7 14 C 7 15.5, 21 15.5, 21 14 L 21 9" fill={lightText ? '#E5E7EB' : '#111827'} />
+            <polygon points="14,0 28,6 14,12 0,6" fill={useLightPalette ? '#FFFFFF' : '#1F2937'} />
+            <path d="M 7 9 L 7 14 C 7 15.5, 21 15.5, 21 14 L 21 9" fill={useLightPalette ? '#E5E7EB' : '#111827'} />
             <line x1="25" y1="7" x2="25" y2="16" stroke="#76C043" strokeWidth="1.8" strokeLinecap="round" />
             <circle cx="25" cy="17" r="1.6" fill="#76C043" />
           </g>
@@ -116,7 +119,7 @@ export const DuoLogo: React.FC<DuoLogoProps> = ({
             animated ? 'duo-logo-wordmark-main' : ''
           }`}
         >
-          <span className={lightText ? 'text-white' : 'text-[#1F2937]'}>DUO</span>
+          <span className={useLightPalette ? 'text-white' : 'text-[#1F2937]'}>DUO</span>
           <span className="text-[#65B32E]">FORMATION</span>
         </div>
         <div
@@ -127,7 +130,7 @@ export const DuoLogo: React.FC<DuoLogoProps> = ({
           <span className="h-[1.5px] w-3 bg-[#65B32E] rounded-full"></span>
           <span
             className={`text-[9px] sm:text-[10px] font-bold tracking-[0.16em] uppercase ${
-              lightText ? 'text-emerald-100' : 'text-[#1F2937]'
+              useLightPalette ? 'text-emerald-100' : 'text-[#1F2937]'
             }`}
           >
             TECHNOLOGIE PLUS

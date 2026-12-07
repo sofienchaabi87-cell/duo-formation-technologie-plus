@@ -66,6 +66,17 @@
         "sameAs": ["https://www.instagram.com/duoformationtech/"]
       }
     </script>
+    <!-- Initialisation instantanée du thème Clair / Sombre -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('duo_formation_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="antialiased">
     <div id="root"></div>
