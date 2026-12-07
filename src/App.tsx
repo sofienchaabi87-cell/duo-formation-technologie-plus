@@ -42,6 +42,9 @@ const ContactPage = lazy(() =>
 const LegalPage = lazy(() =>
   import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
+const ProgramDetailPage = lazy(() =>
+  import('./pages/ProgramDetailPage').then((m) => ({ default: m.ProgramDetailPage }))
+);
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -61,7 +64,14 @@ export default function App() {
   const { pathname, search, navigate } = useRouter();
   const { programs, galleryPhotos } = useSiteContent();
 
-  useDocumentMeta(pathname);
+  const isProgrammePath = pathname.startsWith(APP_ROUTES.programmePrefix);
+  const programmeId = isProgrammePath
+    ? decodeURIComponent(pathname.slice(APP_ROUTES.programmePrefix.length))
+    : undefined;
+  const activeProgram = programmeId ? programs.find((p) => p.id === programmeId) : undefined;
+  const isUnknownProgrammeRoute = Boolean(isProgrammePath && !activeProgram);
+
+  useDocumentMeta(pathname, programs, activeProgram, isUnknownProgrammeRoute);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedProgramModal, setSelectedProgramModal] = useState<ProgramItem | null>(null);
@@ -182,6 +192,16 @@ export default function App() {
           />
         );
       default:
+        if (activeProgram) {
+          return (
+            <ProgramDetailPage
+              program={activeProgram}
+              allPrograms={programs}
+              onSelectProgramModal={setSelectedProgramModal}
+              onStartRegistration={handleStartRegistration}
+            />
+          );
+        }
         return <NotFoundPage />;
     }
   };

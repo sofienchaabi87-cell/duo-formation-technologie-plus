@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CATALOGUE_DATA } from '../data/catalogue';
+import { fetchPublicGallery, fetchPublicPrograms } from '../lib/apiClient';
+import { isMysqlApiConfigured } from '../lib/apiConfig';
 import { appId, isFirebaseConfigured } from '../lib/firebaseConfig';
 import { LOCAL_STORAGE_KEYS, readLocalCatalogue, readLocalList } from '../lib/storage';
 import { GalleryPhoto, ProgramItem } from '../types';
@@ -20,17 +22,19 @@ const withOrderDefaults = (items: ProgramItem[]): ProgramItem[] =>
 
 export const useSiteContent = () => {
   const [programs, setPrograms] = useState<ProgramItem[]>(() =>
-    isFirebaseConfigured
+    isMysqlApiConfigured || isFirebaseConfigured
       ? withOrderDefaults(CATALOGUE_DATA)
       : withOrderDefaults(readLocalCatalogue<ProgramItem>(LOCAL_STORAGE_KEYS.catalogue, CATALOGUE_DATA))
   );
 
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(() =>
-    isFirebaseConfigured ? [] : readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery)
+    isMysqlApiConfigured || isFirebaseConfigured
+      ? []
+      : readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery)
   );
 
   const refreshLocal = useCallback(() => {
-    if (isFirebaseConfigured) return;
+    if (isMysqlApiConfigured || isFirebaseConfigured) return;
     const localPrograms = readLocalCatalogue<ProgramItem>(LOCAL_STORAGE_KEYS.catalogue, CATALOGUE_DATA);
     setPrograms(withOrderDefaults(localPrograms).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
 
@@ -39,7 +43,36 @@ export const useSiteContent = () => {
     setGalleryPhotos(localPhotos);
   }, []);
 
+  const refreshMysql = useCallback(async () => {
+    if (!isMysqlApiConfigured) return;
+    try {
+      const [remotePrograms, remotePhotos] = await Promise.all([
+        fetchPublicPrograms(),
+        fetchPublicGallery(),
+      ]);
+      if (Array.isArray(remotePrograms) && remotePrograms.length > 0) {
+        setPrograms(withOrderDefaults(remotePrograms).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
+      }
+      if (Array.isArray(remotePhotos)) {
+        setGalleryPhotos(remotePhotos);
+      }
+    } catch (err) {
+      console.error('Erreur lecture contenu MySQL API:', err);
+    }
+  }, []);
+
   useEffect(() => {
+    if (isMysqlApiConfigured) {
+      refreshMysql();
+      const onUpdate = () => {
+        refreshMysql();
+      };
+      window.addEventListener(SITE_CONTENT_UPDATED_EVENT, onUpdate);
+      return () => {
+        window.removeEventListener(SITE_CONTENT_UPDATED_EVENT, onUpdate);
+      };
+    }
+
     if (!isFirebaseConfigured) {
       refreshLocal();
       const onUpdate = () => refreshLocal();
@@ -104,7 +137,7 @@ export const useSiteContent = () => {
       unsubPrograms?.();
       unsubGallery?.();
     };
-  }, [refreshLocal]);
+  }, [refreshLocal, refreshMysql]);
 
   return { programs, galleryPhotos };
 };

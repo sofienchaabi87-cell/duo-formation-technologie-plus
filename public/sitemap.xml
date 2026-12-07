@@ -2,54 +2,135 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/poles-conseil</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/methode-tfp</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/catalogue</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/catalogue/seminaires</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/catalogue/formations-courtes</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/catalogue/assistance-conseil</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/agenda</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/galerie</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/faq</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/devis-inscription</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/contact</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.duoformationtechnologie.com.tn/mentions-legales</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <!-- Fiches Programmes Dédiées -->
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-energie-froid</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-leadership</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-iso-hse</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/form-vente-b2b</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/form-maintenance-inverter</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/form-gestion-projet</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/form-comm-pro</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/assist-seminaire-cle-en-main</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/programme/assist-ingenierie-tfp</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

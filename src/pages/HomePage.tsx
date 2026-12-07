@@ -57,14 +57,21 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="page-enter">
       {/* 1. HERO SECTION ÉDITORIALE */}
-      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 bg-editorial-grid overflow-hidden">
-        <div className="absolute -top-28 -right-24 w-[28rem] h-[28rem] bg-[#76C043]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#073317]/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+          <img
+            src="/images/hero-formation-bg.jpg"
+            alt="Séminaire et formation professionnelle en entreprise"
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-center opacity-100"
+          />
+        </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Colonne gauche */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-6 bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-emerald-950/10">
               <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card text-[#073317] text-xs sm:text-sm font-bold shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-[#65B32E] animate-pulse" />
                 <span>Tunisie • Séminaires • Formations Courtes • Conseil TFP</span>

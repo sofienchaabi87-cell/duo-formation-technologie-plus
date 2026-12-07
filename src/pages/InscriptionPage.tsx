@@ -3,6 +3,7 @@ import { AlertTriangle, Building2, Check, CheckCircle2, RefreshCw, User } from '
 import { WhatsAppIcon } from '../components/DuoLogo';
 import { PageHeader } from '../components/PageHeader';
 import { CATALOGUE_DATA, SITE_CONTACT } from '../data/catalogue';
+import { isMysqlApiConfigured } from '../lib/apiConfig';
 import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { useRouter } from '../router/Router';
 import { submitInscriptionRequest } from '../services/submissions';
@@ -104,7 +105,7 @@ export const InscriptionPage: React.FC<InscriptionPageProps> = ({ programs, show
       <section className="py-14 lg:py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-[#F7FAF7] rounded-3xl p-6 sm:p-10 shadow-xl border border-emerald-950/10">
-            {!isFirebaseConfigured && !regSuccessDossier && (
+            {!isMysqlApiConfigured && !isFirebaseConfigured && !regSuccessDossier && (
               <div className="mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>

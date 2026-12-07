@@ -42,6 +42,30 @@ import {
 } from 'lucide-react';
 import { CATALOGUE_DATA } from '../data/catalogue';
 import { notifySiteContentUpdated } from '../hooks/useSiteContent';
+import {
+  adminAddGalleryPhotoApi,
+  adminDeleteGalleryPhotoApi,
+  adminDeleteInscriptionApi,
+  adminDeleteMessageApi,
+  adminDeleteProgramApi,
+  adminFetchInscriptionsApi,
+  adminFetchMessagesApi,
+  adminFetchProgramsApi,
+  adminLoginApi,
+  adminReorderProgramsApi,
+  adminResetProgramsApi,
+  adminSaveProgramApi,
+  adminUpdateInscriptionStatusApi,
+  adminUpdateMessageStatusApi,
+  adminVerifySessionApi,
+  fetchPublicGallery,
+} from '../lib/apiClient';
+import {
+  clearAdminApiToken,
+  getAdminApiToken,
+  isMysqlApiConfigured,
+  setAdminApiToken,
+} from '../lib/apiConfig';
 import { appId, auth, db, isFirebaseConfigured } from '../lib/firebase';
 import {
   compressImageToDataUrl,
@@ -84,7 +108,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   initialTab = 'inscriptions',
 }) => {
   const [adminUser, setAdminUser] = useState<FirebaseUser | null>(null);
-  const [authReady, setAuthReady] = useState<boolean>(!isFirebaseConfigured);
+  const [mysqlAuthenticated, setMysqlAuthenticated] = useState<boolean>(false);
+  const [authReady, setAuthReady] = useState<boolean>(!isFirebaseConfigured && !isMysqlApiConfigured);
   const [demoUnlocked, setDemoUnlocked] = useState<boolean>(false);
 
   const [loginEmail, setLoginEmail] = useState('');
@@ -118,13 +143,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoSaving, setPhotoSaving] = useState(false);
 
-  const isAuthenticated = isFirebaseConfigured ? Boolean(adminUser && !adminUser.isAnonymous) : demoUnlocked;
+  const isAuthenticated = isMysqlApiConfigured
+    ? mysqlAuthenticated
+    : isFirebaseConfigured
+      ? Boolean(adminUser && !adminUser.isAnonymous)
+      : demoUnlocked;
 
   useEffect(() => {
     setAdminTab(initialTab);
   }, [initialTab]);
 
   useEffect(() => {
+    if (isMysqlApiConfigured) {
+      const token = getAdminApiToken();
+      if (!token) {
+        setMysqlAuthenticated(false);
+        setAuthReady(true);
+        return;
+      }
+      adminVerifySessionApi()
+        .then(() => {
+          setMysqlAuthenticated(true);
+        })
+        .catch(() => {
+          clearAdminApiToken();
+          setMysqlAuthenticated(false);
+        })
+        .finally(() => {
+          setAuthReady(true);
+        });
+      return;
+    }
+
     if (!auth || !isFirebaseConfigured) {
       setAuthReady(true);
       return;
@@ -138,6 +188,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   useEffect(() => {
     if (!isAuthenticated) return;
+
+    if (isMysqlApiConfigured) {
+      let cancelled = false;
+      setLoadingData(true);
+      Promise.all([
+        adminFetchInscriptionsApi(),
+        adminFetchMessagesApi(),
+        adminFetchProgramsApi(),
+        fetchPublicGallery(),
+      ])
+        .then(([insc, msgs, progs, photos]) => {
+          if (cancelled) return;
+          setInscriptions(insc);
+          setMessages(msgs);
+          setPrograms(
+            progs.length > 0 ? progs : CATALOGUE_DATA.map((p, idx) => ({ ...p, order: idx }))
+          );
+          setGalleryPhotos(photos);
+        })
+        .catch((err) => {
+          console.error('Erreur chargement données MySQL:', err);
+          if (!cancelled) {
+            showToast('Impossible de charger les données depuis le serveur MySQL.', 'error');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingData(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
 
     if (!db || !isFirebaseConfigured) {
       const localInsc = readLocalList<InscriptionRecord>(LOCAL_STORAGE_KEYS.inscriptions);
@@ -215,23 +297,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
     setLoginError(null);
     setLoginLoading(true);
     try {
+      if (isMysqlApiConfigured) {
+        const res = await adminLoginApi(loginEmail.trim(), loginPassword);
+        setAdminApiToken(res.token);
+        setMysqlAuthenticated(true);
+        setLoginPassword('');
+        showToast('Connexion administrateur MySQL réussie.');
+        return;
+      }
+
+      if (!auth) return;
       await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
       setLoginPassword('');
       showToast('Connexion administrateur réussie.');
     } catch (err) {
       console.error('Erreur connexion admin:', err);
-      setLoginError('Email ou mot de passe incorrect, ou compte non autorisé.');
+      setLoginError(
+        err instanceof Error && isMysqlApiConfigured
+          ? err.message
+          : 'Email ou mot de passe incorrect, ou compte non autorisé.'
+      );
     } finally {
       setLoginLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    if (auth && isFirebaseConfigured) {
+    if (isMysqlApiConfigured) {
+      clearAdminApiToken();
+      setMysqlAuthenticated(false);
+    } else if (auth && isFirebaseConfigured) {
       await signOut(auth);
     }
     setDemoUnlocked(false);
@@ -259,7 +357,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const nextOrder = isEdit ? (program.order ?? 0) : programs.length;
       const payload: ProgramItem = { ...program, order: nextOrder };
 
-      if (db && isFirebaseConfigured) {
+      if (isMysqlApiConfigured) {
+        const saved = await adminSaveProgramApi(payload);
+        const next = isEdit
+          ? programs.map((p) => (p.id === saved.id ? saved : p))
+          : [...programs, saved];
+        setPrograms(next);
+        notifySiteContentUpdated();
+      } else if (db && isFirebaseConfigured) {
         if (programs.length === CATALOGUE_DATA.length && !localStorage.getItem('duo_firestore_seeded')) {
           await syncFirestoreCatalogueIfEmpty(programs);
           localStorage.setItem('duo_firestore_seeded', '1');
@@ -299,17 +404,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const withOrders = reordered.map((p, idx) => ({ ...p, order: idx }));
 
     try {
-      const firestore = db;
-      if (firestore && isFirebaseConfigured) {
-        const batch = writeBatch(firestore);
-        withOrders.forEach((p) => {
-          batch.set(doc(firestore, 'artifacts', appId, 'public', 'data', 'catalogue_programs', p.id), p);
-        });
-        await batch.commit();
-      } else {
+      if (isMysqlApiConfigured) {
+        await adminReorderProgramsApi(withOrders.map((p) => ({ id: p.id, order: p.order ?? 0 })));
         setPrograms(withOrders);
-        writeLocalList(LOCAL_STORAGE_KEYS.catalogue, withOrders);
         notifySiteContentUpdated();
+      } else {
+        const firestore = db;
+        if (firestore && isFirebaseConfigured) {
+          const batch = writeBatch(firestore);
+          withOrders.forEach((p) => {
+            batch.set(doc(firestore, 'artifacts', appId, 'public', 'data', 'catalogue_programs', p.id), p);
+          });
+          await batch.commit();
+        } else {
+          setPrograms(withOrders);
+          writeLocalList(LOCAL_STORAGE_KEYS.catalogue, withOrders);
+          notifySiteContentUpdated();
+        }
       }
       showToast('Ordre des formations mis à jour.');
     } catch (err) {
@@ -321,7 +432,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleResetDefaultCatalogue = async () => {
     const defaults = CATALOGUE_DATA.map((p, idx) => ({ ...p, order: idx }));
     try {
-      if (db && isFirebaseConfigured) {
+      if (isMysqlApiConfigured) {
+        const restored = await adminResetProgramsApi();
+        setPrograms(restored);
+        notifySiteContentUpdated();
+      } else if (db && isFirebaseConfigured) {
         await syncFirestoreCatalogueIfEmpty(defaults);
       } else {
         setPrograms(defaults);
@@ -378,7 +493,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         createdAt: Date.now(),
       };
 
-      if (db && isFirebaseConfigured) {
+      if (isMysqlApiConfigured) {
+        const created = await adminAddGalleryPhotoApi(newPhotoData);
+        setGalleryPhotos([created, ...galleryPhotos]);
+        notifySiteContentUpdated();
+      } else if (db && isFirebaseConfigured) {
         await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gallery_photos'), newPhotoData);
       } else {
         const created: GalleryPhoto = { id: `photo-${Date.now()}`, ...newPhotoData };
@@ -440,7 +559,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleInscriptionStatusChange = async (id: string, newStatus: InscriptionStatus) => {
     try {
-      if (db && isFirebaseConfigured) {
+      if (isMysqlApiConfigured) {
+        await adminUpdateInscriptionStatusApi(id, newStatus);
+        setInscriptions(inscriptions.map((item) => (item.id === id ? { ...item, status: newStatus } : item)));
+      } else if (db && isFirebaseConfigured) {
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inscriptions_devis', id), {
           status: newStatus,
         });
@@ -458,7 +580,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleMessageStatusChange = async (id: string, newStatus: MessageStatus) => {
     try {
-      if (db && isFirebaseConfigured) {
+      if (isMysqlApiConfigured) {
+        await adminUpdateMessageStatusApi(id, newStatus);
+        setMessages(messages.map((item) => (item.id === id ? { ...item, status: newStatus } : item)));
+      } else if (db && isFirebaseConfigured) {
         await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', id), {
           status: newStatus,
         });
@@ -478,7 +603,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!deleteConfirm) return;
     try {
       if (deleteConfirm.type === 'inscription') {
-        if (db && isFirebaseConfigured) {
+        if (isMysqlApiConfigured) {
+          await adminDeleteInscriptionApi(deleteConfirm.id);
+          setInscriptions(inscriptions.filter((item) => item.id !== deleteConfirm.id));
+        } else if (db && isFirebaseConfigured) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inscriptions_devis', deleteConfirm.id));
         } else {
           const next = inscriptions.filter((item) => item.id !== deleteConfirm.id);
@@ -486,7 +614,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           writeLocalList(LOCAL_STORAGE_KEYS.inscriptions, next);
         }
       } else if (deleteConfirm.type === 'message') {
-        if (db && isFirebaseConfigured) {
+        if (isMysqlApiConfigured) {
+          await adminDeleteMessageApi(deleteConfirm.id);
+          setMessages(messages.filter((item) => item.id !== deleteConfirm.id));
+        } else if (db && isFirebaseConfigured) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', deleteConfirm.id));
         } else {
           const next = messages.filter((item) => item.id !== deleteConfirm.id);
@@ -494,7 +625,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           writeLocalList(LOCAL_STORAGE_KEYS.messages, next);
         }
       } else if (deleteConfirm.type === 'program') {
-        if (db && isFirebaseConfigured) {
+        if (isMysqlApiConfigured) {
+          await adminDeleteProgramApi(deleteConfirm.id);
+          setPrograms(programs.filter((item) => item.id !== deleteConfirm.id));
+          notifySiteContentUpdated();
+        } else if (db && isFirebaseConfigured) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'catalogue_programs', deleteConfirm.id));
         } else {
           const next = programs.filter((item) => item.id !== deleteConfirm.id);
@@ -503,7 +638,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           notifySiteContentUpdated();
         }
       } else if (deleteConfirm.type === 'photo') {
-        if (db && isFirebaseConfigured) {
+        if (isMysqlApiConfigured) {
+          await adminDeleteGalleryPhotoApi(deleteConfirm.id);
+          setGalleryPhotos(galleryPhotos.filter((item) => item.id !== deleteConfirm.id));
+          notifySiteContentUpdated();
+        } else if (db && isFirebaseConfigured) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gallery_photos', deleteConfirm.id));
         } else {
           const next = galleryPhotos.filter((item) => item.id !== deleteConfirm.id);
@@ -608,13 +747,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
             <h1 className="text-2xl font-extrabold text-[#073317]">Espace Administration</h1>
             <p className="text-xs sm:text-sm text-gray-600">
-              {isFirebaseConfigured
-                ? 'Connectez-vous avec votre compte administrateur Firebase pour gérer les dossiers, formations et photos.'
-                : 'Mode Démonstration Local : aucune configuration Firebase détectée (.env).'}
+              {isMysqlApiConfigured
+                ? 'Connectez-vous avec votre compte administrateur MySQL pour gérer les dossiers, formations et photos.'
+                : isFirebaseConfigured
+                  ? 'Connectez-vous avec votre compte administrateur Firebase pour gérer les dossiers, formations et photos.'
+                  : 'Mode Démonstration Local : aucune base distante détectée (.env).'}
             </p>
           </div>
 
-          {isFirebaseConfigured ? (
+          {isMysqlApiConfigured || isFirebaseConfigured ? (
             <form onSubmit={handleLogin} className="space-y-4">
               {loginError && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
@@ -726,7 +867,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {!isFirebaseConfigured && (
+      {!isMysqlApiConfigured && !isFirebaseConfigured && (
         <div className="mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2.5">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
           <span>

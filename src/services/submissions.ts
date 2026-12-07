@@ -1,3 +1,5 @@
+import { createInscriptionApi, createMessageApi } from '../lib/apiClient';
+import { isMysqlApiConfigured } from '../lib/apiConfig';
 import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { LOCAL_STORAGE_KEYS, readLocalList, writeLocalList } from '../lib/storage';
 import {
@@ -10,6 +12,11 @@ import {
 export const submitInscriptionRequest = async (
   formData: InscriptionFormData
 ): Promise<{ dossierNumber: string }> => {
+  if (isMysqlApiConfigured) {
+    const res = await createInscriptionApi(formData);
+    return { dossierNumber: res.dossierNumber };
+  }
+
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
   const currentYear = new Date().getFullYear();
   const dossierNumber = `DUO-${currentYear}-${randomDigits}`;
@@ -38,6 +45,11 @@ export const submitInscriptionRequest = async (
 };
 
 export const submitContactMessage = async (formData: ContactFormData): Promise<void> => {
+  if (isMysqlApiConfigured) {
+    await createMessageApi(formData);
+    return;
+  }
+
   const newMessageData = {
     ...formData,
     status: 'Nouveau' as const,

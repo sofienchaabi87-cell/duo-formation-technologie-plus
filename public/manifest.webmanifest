@@ -1,0 +1,18 @@
+{
+  "name": "DUO Formation & Technologie Plus",
+  "short_name": "DUO Formation",
+  "description": "Organisme tunisien dédié aux séminaires professionnels, formations de courte durée (2 à 5 jours) et ingénierie de formation (TFP).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7FAF7",
+  "theme_color": "#073317",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

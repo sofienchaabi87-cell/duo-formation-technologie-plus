@@ -1,5 +1,7 @@
 import React from 'react';
 import { Briefcase, Calendar, ChevronRight, Clock } from 'lucide-react';
+import { getProgrammeRoute } from '../data/routesMeta';
+import { Link } from '../router/Router';
 import { ProgramItem } from '../types';
 
 interface ProgramCardProps {
@@ -13,6 +15,8 @@ export const ProgramCard: React.FC<ProgramCardProps> = ({
   onOpenDetails,
   onQuickRegister,
 }) => {
+  const detailUrl = getProgrammeRoute(program.id);
+
   return (
     <article className="bg-white rounded-3xl p-6 border border-emerald-950/10 shadow-[0_2px_14px_rgba(7,51,23,0.04)] premium-card-hover flex flex-col justify-between">
       <div>
@@ -33,7 +37,11 @@ export const ProgramCard: React.FC<ProgramCardProps> = ({
           </span>
         </div>
 
-        <h3 className="text-lg font-extrabold text-[#073317] leading-snug mb-2.5">{program.title}</h3>
+        <h3 className="text-lg font-extrabold text-[#073317] leading-snug mb-2.5">
+          <Link to={detailUrl} className="hover:text-[#65B32E] transition-colors">
+            {program.title}
+          </Link>
+        </h3>
         <p className="text-sm text-gray-600 leading-relaxed mb-5">{program.description}</p>
 
         <div className="space-y-2 text-xs text-gray-600 bg-[#F7FAF7] p-4 rounded-2xl mb-6 border border-emerald-950/5">
@@ -59,13 +67,20 @@ export const ProgramCard: React.FC<ProgramCardProps> = ({
       </div>
 
       <div className="flex items-center gap-2">
+        <Link
+          to={detailUrl}
+          className="flex-1 py-3 px-4 rounded-xl bg-emerald-50 hover:bg-[#073317] text-[#073317] hover:text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
+        >
+          <span>Voir la fiche</span>
+          <ChevronRight className="w-4 h-4" />
+        </Link>
         <button
           type="button"
           onClick={() => onOpenDetails(program)}
-          className="flex-1 py-3 px-4 rounded-xl bg-emerald-50 hover:bg-[#073317] text-[#073317] hover:text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="py-3 px-3.5 rounded-xl bg-[#F7FAF7] hover:bg-emerald-50 border border-emerald-950/10 text-[#073317] font-bold text-xs transition-all cursor-pointer shrink-0"
+          title="Aperçu rapide"
         >
-          <span>Voir les détails</span>
-          <ChevronRight className="w-4 h-4" />
+          Aperçu
         </button>
         {onQuickRegister && (
           <button

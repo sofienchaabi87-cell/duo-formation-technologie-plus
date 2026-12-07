@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#073317" />
+      <stop offset="55%" stop-color="#0B4619" />
+      <stop offset="100%" stop-color="#115C26" />
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <circle cx="1050" cy="110" r="220" fill="#8ED448" fill-opacity="0.14" />
+  <circle cx="150" cy="540" r="180" fill="#65B32E" fill-opacity="0.12" />
+
+  <!-- Logo Emblem -->
+  <g transform="translate(88, 92) scale(1.1)">
+    <path d="M 16 74 A 48 48 0 1 1 104 74" stroke="#8ED448" stroke-width="4" stroke-linecap="round" fill="none" />
+    <circle cx="43" cy="36" r="6.8" fill="#76C043" />
+    <path d="M 18 42 C 29 48, 37 52, 41 64 C 42 70, 32 82, 20 88 C 36 82, 47 76, 56 85 C 54 70, 50 56, 57 38 C 58 34, 59 30, 60 22 C 52 38, 46 47, 36 47 C 28 47, 23 44, 18 42 Z" fill="#65B32E" />
+    <circle cx="77" cy="36" r="6.8" fill="#8ED448" />
+    <path d="M 102 42 C 91 48, 83 52, 79 64 C 78 70, 88 82, 100 88 C 84 82, 73 76, 64 85 C 66 70, 70 56, 63 38 C 62 34, 61 30, 60 22 C 68 38, 74 47, 84 47 C 92 47, 97 44, 102 42 Z" fill="#8ED448" />
+  </g>
+
+  <text x="240" y="150" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="44" font-weight="800" font-style="italic">
+    DUO <tspan fill="#8ED448">FORMATION</tspan>
+  </text>
+  <text x="242" y="184" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="4">
+    TECHNOLOGIE PLUS • TUNISIE
+  </text>
+
+  <text x="90" y="295" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="52" font-weight="800">
+    Technologie et savoir-faire,
+  </text>
+  <text x="90" y="362" fill="#8ED448" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="52" font-weight="800">
+    en Duo vers l'excellence
+  </text>
+
+  <text x="90" y="428" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="24" font-weight="500">
+    Séminaires &amp; Colloques • Formations Courtes (2 à 5 j) • Ingénierie &amp; Dossiers TFP
+  </text>
+
+  <!-- Pills bas de carte -->
+  <rect x="90" y="490" width="275" height="56" rx="16" fill="#FFFFFF" fill-opacity="0.1" stroke="#8ED448" stroke-opacity="0.4" />
+  <text x="115" y="525" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="19" font-weight="700">Inter &amp; Intra-Entreprise</text>
+
+  <rect x="385" y="490" width="235" height="56" rx="16" fill="#FFFFFF" fill-opacity="0.1" stroke="#8ED448" stroke-opacity="0.4" />
+  <text x="415" y="525" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="19" font-weight="700">Éligible Dossiers TFP</text>
+
+  <rect x="640" y="490" width="470" height="56" rx="16" fill="#65B32E" />
+  <text x="680" y="525" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="19" font-weight="700">www.duoformationtechnologie.com.tn</text>
+</svg>

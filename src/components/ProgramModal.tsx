@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
-import { BookOpen, CheckCircle2, FileText, Target, X } from 'lucide-react';
+import { BookOpen, CheckCircle2, ExternalLink, FileText, Target, X } from 'lucide-react';
+import { getProgrammeRoute } from '../data/routesMeta';
+import { Link } from '../router/Router';
 import { ProgramItem } from '../types';
 
 interface ProgramModalProps {
@@ -97,29 +99,39 @@ export const ProgramModal: React.FC<ProgramModalProps> = ({ program, onClose, on
             </ul>
           </div>
 
-          <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-end gap-3">
-            <button
-              type="button"
+          <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              to={getProgrammeRoute(program.id)}
               onClick={onClose}
-              className="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B4619] hover:text-[#65B32E] transition-colors"
             >
-              Fermer
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onRegister(
-                  program.title,
-                  program.category === 'Assistance & Conseil'
-                    ? 'Assistance & Conseil (TFP / Événement)'
-                    : 'Séminaire / Inter-entreprise'
-                )
-              }
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#0B4619] to-[#65B32E] text-white font-bold text-sm shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
-            >
-              <FileText className="w-4 h-4" />
-              <span>S'inscrire / Demander un devis</span>
-            </button>
+              <span>Ouvrir la page dédiée</span>
+              <ExternalLink className="w-4 h-4" />
+            </Link>
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm cursor-pointer"
+              >
+                Fermer
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onRegister(
+                    program.title,
+                    program.category === 'Assistance & Conseil'
+                      ? 'Assistance & Conseil (TFP / Événement)'
+                      : 'Séminaire / Inter-entreprise'
+                  )
+                }
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#0B4619] to-[#65B32E] text-white font-bold text-sm shadow-md hover:shadow-lg cursor-pointer flex items-center gap-2"
+              >
+                <FileText className="w-4 h-4" />
+                <span>S'inscrire / Demander un devis</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
