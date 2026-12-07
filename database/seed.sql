@@ -228,3 +228,124 @@ ON DUPLICATE KEY UPDATE
   `objectifs_json` = VALUES(`objectifs_json`),
   `programme_json` = VALUES(`programme_json`),
   `sort_order` = VALUES(`sort_order`);
+
+-- ----------------------------------------------------------------------------
+-- Galerie Photos initiale (Activités issues de la page Facebook officielle)
+-- ----------------------------------------------------------------------------
+INSERT INTO `gallery_photos` (
+  `id`, `title`, `caption`, `category`, `date_label`, `image_url`, `created_at_ms`
+) VALUES
+(
+  1,
+  'Formation Power BI — Session en Présentiel',
+  'Retour en images sur notre formation pratique Power BI : maîtrise de l''analyse et de la visualisation des données en entreprise.',
+  'Formations',
+  'Avril 2026 • Tunis',
+  '/images/gallery/power-bi-1.jpg',
+  1775318400000
+),
+(
+  2,
+  'Photo de Groupe — Participants Formation Power BI',
+  'Échanges et convivialité avec nos participants autour du roll-up DUO Formation & Technologie Plus à l’issue de la session.',
+  'Événements',
+  'Avril 2026 • Tunis',
+  '/images/gallery/power-bi-5.jpg',
+  1775314800000
+),
+(
+  3,
+  'Atelier Pratique Power BI sur Postes de Travail',
+  'Mise en application directe sur ordinateurs portables et études de cas réels encadrées par notre formateur expert.',
+  'Ateliers',
+  'Avril 2026 • Tunis',
+  '/images/gallery/power-bi-2.jpg',
+  1775311200000
+),
+(
+  4,
+  'Présentation & Échanges Interactifs — Power BI',
+  'Animation participative et résolution de problématiques métiers autour des tableaux de bord décisionnels.',
+  'Ateliers',
+  'Avril 2026 • Tunis',
+  '/images/gallery/power-bi-3.jpg',
+  1775307600000
+),
+(
+  5,
+  'Séance de Travail Collaboratif — Power BI',
+  'Accompagnement personnalisé des participants lors de la construction des modèles de données.',
+  'Formations',
+  'Avril 2026 • Tunis',
+  '/images/gallery/power-bi-4.jpg',
+  1775304000000
+),
+(
+  6,
+  'Formation SEA & Paid Media Performance',
+  'Approche 100% ROI & Data Driven sur Meta Ads, Google Ads et LinkedIn Ads (éligible au financement TFP).',
+  'Formations',
+  '9 - 10 Mai 2026 • Ariana',
+  '/images/gallery/publicite-digitale.jpg',
+  1776074400000
+),
+(
+  7,
+  'L''Intelligence Artificielle au Service de la Fonction RH',
+  'Un levier stratégique de performance pour moderniser les processus RH (éligible au financement TFP).',
+  'Séminaires',
+  '1 - 3 Mai 2026 • Ariana',
+  '/images/gallery/ia-rh.jpg',
+  1775988000000
+),
+(
+  8,
+  'Gestion & Rationalisation du Parc Automobile',
+  'Méthodes pratiques pour maîtriser les coûts et optimiser la performance opérationnelle du parc automobile (éligible TFP).',
+  'Formations',
+  '29 - 30 Avril 2026 • Tunis',
+  '/images/gallery/parc-automobile.jpg',
+  1775901600000
+),
+(
+  9,
+  'Techniques Avancées d''Analyse & Exploitation des Données',
+  'Tableaux de bord décisionnels et pilotage par la data à l’Hôtel Radisson Blu – Mohamed V, Tunis.',
+  'Séminaires',
+  '22 - 24 Avril 2026 • Tunis',
+  '/images/gallery/analyse-data.jpg',
+  1775469600000
+),
+(
+  10,
+  'Devenir Agent Immobilier en Tunisie',
+  'Formation 100% pratique sur le volet légal et opérationnel du secteur immobilier, animée par Mme Soumaya Trad.',
+  'Formations',
+  '2 - 4 Mai 2026 • Ariana',
+  '/images/gallery/agent-immobilier.jpg',
+  1775383200000
+),
+(
+  11,
+  'Formation Business Plan — Pilotage de la Performance Financière',
+  'Structuration d’un Business Plan solide et stratégie financière mesurable à l’Hôtel Radisson Blu Tunis (éligible TFP).',
+  'Séminaires',
+  '22 - 24 Avril 2026 • Tunis',
+  '/images/gallery/business-plan.jpg',
+  1775210400000
+),
+(
+  12,
+  'Gestion des Engagements & Risques Professionnels (HSE)',
+  'Maîtrise des dossiers accidents du travail et maladies professionnelles à l’Hôtel Radisson Blu Tunis (éligible TFP).',
+  'Séminaires',
+  '14 - 15 Avril 2026 • Tunis',
+  '/images/gallery/risques-professionnels.jpg',
+  1774605600000
+)
+ON DUPLICATE KEY UPDATE
+  `title` = VALUES(`title`),
+  `caption` = VALUES(`caption`),
+  `category` = VALUES(`category`),
+  `date_label` = VALUES(`date_label`),
+  `image_url` = VALUES(`image_url`);

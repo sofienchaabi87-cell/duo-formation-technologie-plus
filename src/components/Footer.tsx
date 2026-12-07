@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Facebook, Globe, Instagram, Mail, Phone } from 'lucide-react';
+import { ArrowUp, Facebook, Globe, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { SITE_CONTACT } from '../data/catalogue';
 import { APP_ROUTES } from '../data/routesMeta';
 import { Link } from '../router/Router';
@@ -130,6 +130,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
                 >
                   {SITE_CONTACT.websiteDisplay}
                 </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#8ED448] shrink-0 mt-0.5" />
+                <span className="text-xs sm:text-[13px] text-emerald-100/90">{SITE_CONTACT.address}</span>
               </li>
             </ul>
           </div>

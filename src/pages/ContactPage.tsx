@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Facebook, Globe, Instagram, Mail, Phone, Send } from 'lucide-react';
+import { Facebook, Globe, Instagram, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { SITE_CONTACT } from '../data/catalogue';
 import { submitContactMessage } from '../services/submissions';
@@ -117,6 +117,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ showToast }) => {
                       <span>{SITE_CONTACT.instagramLabel}</span>
                     </a>
                   </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-emerald-950/10 shadow-2xs">
+                <div className="w-11 h-11 rounded-xl bg-[#073317] text-[#8ED448] flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold uppercase text-gray-500">Adresse</div>
+                  <p className="text-sm font-bold text-[#073317] mt-0.5">{SITE_CONTACT.address}</p>
                 </div>
               </div>
             </div>

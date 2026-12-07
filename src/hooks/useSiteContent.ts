@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CATALOGUE_DATA } from '../data/catalogue';
+import { DEFAULT_GALLERY_PHOTOS } from '../data/gallery';
 import { fetchPublicGallery, fetchPublicPrograms } from '../lib/apiClient';
 import { isMysqlApiConfigured } from '../lib/apiConfig';
 import { appId, isFirebaseConfigured } from '../lib/firebaseConfig';
-import { LOCAL_STORAGE_KEYS, readLocalCatalogue, readLocalList } from '../lib/storage';
+import { LOCAL_STORAGE_KEYS, readLocalCatalogue } from '../lib/storage';
 import { GalleryPhoto, ProgramItem } from '../types';
 
 export const SITE_CONTENT_UPDATED_EVENT = 'duo-site-content-updated';
@@ -29,8 +30,8 @@ export const useSiteContent = () => {
 
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(() =>
     isMysqlApiConfigured || isFirebaseConfigured
-      ? []
-      : readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery)
+      ? DEFAULT_GALLERY_PHOTOS
+      : readLocalCatalogue<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery, DEFAULT_GALLERY_PHOTOS)
   );
 
   const refreshLocal = useCallback(() => {
@@ -38,7 +39,10 @@ export const useSiteContent = () => {
     const localPrograms = readLocalCatalogue<ProgramItem>(LOCAL_STORAGE_KEYS.catalogue, CATALOGUE_DATA);
     setPrograms(withOrderDefaults(localPrograms).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
 
-    const localPhotos = readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery);
+    const localPhotos = readLocalCatalogue<GalleryPhoto>(
+      LOCAL_STORAGE_KEYS.gallery,
+      DEFAULT_GALLERY_PHOTOS
+    );
     localPhotos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     setGalleryPhotos(localPhotos);
   }, []);
@@ -53,8 +57,10 @@ export const useSiteContent = () => {
       if (Array.isArray(remotePrograms) && remotePrograms.length > 0) {
         setPrograms(withOrderDefaults(remotePrograms).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
       }
-      if (Array.isArray(remotePhotos)) {
+      if (Array.isArray(remotePhotos) && remotePhotos.length > 0) {
         setGalleryPhotos(remotePhotos);
+      } else {
+        setGalleryPhotos(DEFAULT_GALLERY_PHOTOS);
       }
     } catch (err) {
       console.error('Erreur lecture contenu MySQL API:', err);
@@ -117,6 +123,10 @@ export const useSiteContent = () => {
         unsubGallery = onSnapshot(
           galRef,
           (snap) => {
+            if (snap.empty) {
+              setGalleryPhotos(DEFAULT_GALLERY_PHOTOS);
+              return;
+            }
             const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as GalleryPhoto[];
             list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             setGalleryPhotos(list);

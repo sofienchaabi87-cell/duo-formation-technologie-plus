@@ -206,7 +206,13 @@ router.post('/programs/reset', async (_req, res) => {
     const statements = sql
       .split(/;\s*\r?\n/)
       .map((s) => s.trim())
-      .filter((s) => s && !s.startsWith('--') && !s.toUpperCase().startsWith('USE '));
+      .filter(
+        (s) =>
+          s &&
+          !s.startsWith('--') &&
+          !s.toUpperCase().startsWith('USE ') &&
+          s.includes('INTO `programs`')
+      );
 
     const conn = await pool.getConnection();
     try {

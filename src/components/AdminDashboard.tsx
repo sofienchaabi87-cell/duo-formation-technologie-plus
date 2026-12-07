@@ -41,6 +41,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { CATALOGUE_DATA } from '../data/catalogue';
+import { DEFAULT_GALLERY_PHOTOS } from '../data/gallery';
 import { notifySiteContentUpdated } from '../hooks/useSiteContent';
 import {
   adminAddGalleryPhotoApi,
@@ -205,7 +206,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           setPrograms(
             progs.length > 0 ? progs : CATALOGUE_DATA.map((p, idx) => ({ ...p, order: idx }))
           );
-          setGalleryPhotos(photos);
+          setGalleryPhotos(photos.length > 0 ? photos : DEFAULT_GALLERY_PHOTOS);
         })
         .catch((err) => {
           console.error('Erreur chargement données MySQL:', err);
@@ -236,7 +237,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       localProgs.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       setPrograms(localProgs);
 
-      const localPhotos = readLocalList<GalleryPhoto>(LOCAL_STORAGE_KEYS.gallery);
+      const localPhotos = readLocalCatalogue<GalleryPhoto>(
+        LOCAL_STORAGE_KEYS.gallery,
+        DEFAULT_GALLERY_PHOTOS
+      );
       localPhotos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setGalleryPhotos(localPhotos);
 
@@ -282,6 +286,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     });
 
     const unsubGal = onSnapshot(galRef, (snapshot) => {
+      if (snapshot.empty) {
+        setGalleryPhotos(DEFAULT_GALLERY_PHOTOS);
+        return;
+      }
       const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })) as GalleryPhoto[];
       list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setGalleryPhotos(list);

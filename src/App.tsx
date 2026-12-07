@@ -115,7 +115,7 @@ export default function App() {
         return (
           <HomePage
             programs={programs}
-            galleryCount={galleryPhotos.length}
+            galleryPhotos={galleryPhotos}
             onSelectProgramModal={setSelectedProgramModal}
             onStartRegistration={handleStartRegistration}
           />

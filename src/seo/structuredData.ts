@@ -20,6 +20,9 @@ const buildOrganizationNode = () => ({
   telephone: ['+21654392445', '+21696336663', '+21692926663'],
   address: {
     '@type': 'PostalAddress',
+    streetAddress: '86, Avenue Habib Bourguiba',
+    addressLocality: 'Ariana',
+    postalCode: '2080',
     addressCountry: 'TN',
   },
   areaServed: {
