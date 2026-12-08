@@ -2,22 +2,18 @@ import React, { useMemo } from 'react';
 import {
   ArrowRight,
   Award,
-  Building2,
   Calendar,
   Camera,
   CheckCircle2,
   Compass,
-  FileText,
   Handshake,
   HelpCircle,
   Laptop,
-  MapPin,
-  Sparkles,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { ProgramCard } from '../components/ProgramCard';
-import { CATALOGUE_DATA, METHODOLOGY_STEPS } from '../data/catalogue';
+import { METHODOLOGY_STEPS } from '../data/catalogue';
 import { POLES_DATA } from '../data/poles';
 import { APP_ROUTES } from '../data/routesMeta';
 import { Link } from '../router/Router';
@@ -38,12 +34,6 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const galleryCount = galleryPhotos.length;
   const previewPhotos = useMemo(() => galleryPhotos.slice(0, 4), [galleryPhotos]);
-  const upcomingSeminars = useMemo(
-    () => programs.filter((item) => item.category === 'Séminaires & Colloques'),
-    [programs]
-  );
-
-  const featuredSeminar = upcomingSeminars[0] ?? programs[0] ?? CATALOGUE_DATA[0];
 
   const highlightedPrograms = useMemo(() => {
     const picks: ProgramItem[] = [];
@@ -59,7 +49,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="page-enter">
       {/* 1. HERO SECTION ÉDITORIALE */}
-      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+      <section className="relative pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12 min-h-[280px] sm:min-h-[360px] lg:min-h-[460px] xl:min-h-[520px] flex items-start overflow-hidden">
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
           <img
             src="/images/hero-formation-bg.jpg"
@@ -68,134 +58,20 @@ export const HomePage: React.FC<HomePageProps> = ({
             decoding="async"
             className="w-full h-full object-cover object-center opacity-100"
           />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/30 to-transparent dark:from-[#073317]/85 dark:via-[#073317]/35 dark:to-transparent" />
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Colonne gauche */}
-            <div className="lg:col-span-7 space-y-6 bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-emerald-950/10">
-              <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card text-[#073317] text-xs sm:text-sm font-bold shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-[#65B32E] animate-pulse" />
-                <span>Tunisie • Séminaires • Formations Courtes • Conseil TFP</span>
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-[#073317] leading-[1.08] tracking-tight">
-                Technologie et savoir-faire,{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619] dark:from-[#8ED448] dark:via-[#76C043] dark:to-[#d9f99d]">
-                  en Duo vers l'excellence
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl border-l-4 border-[#65B32E] pl-4">
-                Organisme tunisien dédié à l'<strong>organisation de séminaires et colloques</strong>, aux{' '}
-                <strong>formations de courte durée (2 à 5 jours)</strong> en Inter et Intra-entreprise, ainsi qu'à l'
-                <strong>ingénierie de formation et dossiers TFP</strong>.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Link
-                  to={APP_ROUTES.catalogue}
-                  className="inline-flex items-center gap-2.5 bg-[#073317] hover:bg-[#65B32E] text-white font-bold px-7 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  <span>Explorer nos Programmes</span>
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
-                <Link
-                  to={APP_ROUTES.inscription}
-                  className="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-[#073317] font-bold px-7 py-4 rounded-2xl border border-emerald-950/15 shadow-sm transition-all"
-                >
-                  <FileText className="w-5 h-5 text-[#65B32E]" />
-                  <span>Demander un Devis / S'inscrire</span>
-                </Link>
-              </div>
-
-              {/* Métriques clés */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                {[
-                  { val: '+150', lbl: 'Séminaires organisés' },
-                  { val: '2 à 5 j', lbl: 'Formations courtes' },
-                  { val: 'Clé en main', lbl: 'Accompagnement' },
-                  { val: '98%', lbl: 'Satisfaction clients' },
-                ].map((k, i) => (
-                  <div
-                    key={i}
-                    className="bg-white/90 border border-emerald-950/10 rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(7,51,23,0.03)]"
-                  >
-                    <div className="text-lg sm:text-xl font-extrabold font-mono text-[#073317]">{k.val}</div>
-                    <div className="text-[11px] font-semibold text-gray-500 mt-0.5">{k.lbl}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Colonne droite : Carte Séminaire Phare */}
-            <div className="lg:col-span-5 relative flex justify-center items-center py-4 lg:py-6">
-              <div className="relative w-full max-w-md animate-float-slow">
-                <div className="rounded-3xl bg-gradient-to-br from-[#073317] via-[#0B4619] to-[#115C26] p-6 sm:p-8 shadow-2xl border border-[#8ED448]/30 text-white relative overflow-hidden">
-                  <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#8ED448]/20 rounded-full blur-2xl" />
-
-                  <div className="flex items-center justify-between mb-5 relative z-10">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#65B32E] text-white text-xs font-bold">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Prochain Séminaire Phare</span>
-                    </span>
-                    <span className="text-xs font-mono text-emerald-200 bg-white/10 px-2.5 py-1 rounded-full">
-                      {featuredSeminar.duration}
-                    </span>
-                  </div>
-
-                  <h2 className="text-xl sm:text-2xl font-extrabold leading-snug mb-4 relative z-10">
-                    {featuredSeminar.title}
-                  </h2>
-
-                  <div className="space-y-2.5 text-xs sm:text-sm text-emerald-100 mb-6 relative z-10 bg-white/5 p-4 rounded-2xl border border-white/10">
-                    <div className="flex items-center gap-2.5">
-                      <Calendar className="w-4 h-4 text-[#8ED448] shrink-0" />
-                      <span>{featuredSeminar.nextDate}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#8ED448] shrink-0" />
-                      <span>{featuredSeminar.format}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Award className="w-4 h-4 text-[#8ED448] shrink-0" />
-                      <span>Attestation &amp; support technique inclus</span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onStartRegistration(featuredSeminar.title, 'Séminaire / Inter-entreprise')
-                    }
-                    className="w-full py-3.5 rounded-xl bg-white hover:bg-[#8ED448] text-[#073317] dark:bg-white dark:text-[#073317] dark:hover:bg-[#8ED448] font-extrabold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md relative z-10"
-                  >
-                    <span>Réserver ma place / Devis groupe</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -top-5 -left-6 animate-float-medium">
-                  <div className="w-10 h-10 rounded-xl bg-[#65B32E]/15 flex items-center justify-center">
-                    <Building2 className="w-5 h-5 text-[#65B32E]" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-extrabold text-[#073317]">Inter &amp; Intra-Entreprise</div>
-                    <div className="text-[11px] text-gray-500">Sur-mesure &amp; Éligible TFP</div>
-                  </div>
-                </div>
-
-                <div className="hidden sm:flex items-center gap-2.5 glass-card px-4 py-3 rounded-2xl shadow-lg absolute -bottom-5 -right-4 animate-float-reverse">
-                  <div className="w-10 h-10 rounded-xl bg-[#073317] flex items-center justify-center text-[#8ED448]">
-                    <Handshake className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-extrabold text-[#073317]">Assistance Clé en Main</div>
-                    <div className="text-[11px] text-gray-500">Logistique, experts &amp; suivi</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="inline-block text-center">
+            <h1 className="text-2xl sm:text-3xl lg:text-[2.45rem] font-extrabold text-[#073317] leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(255,255,255,0.65)] dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+              <span className="block">Technologie et savoir-faire</span>
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619] dark:from-[#8ED448] dark:via-[#76C043] dark:to-[#d9f99d]">
+                en Duo
+              </span>
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619] dark:from-[#8ED448] dark:via-[#76C043] dark:to-[#d9f99d]">
+                vers l&apos;excellence
+              </span>
+            </h1>
           </div>
         </div>
       </section>
