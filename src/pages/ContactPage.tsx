@@ -40,7 +40,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ showToast }) => {
     <div className="page-enter">
       <PageHeader
         badge="Contact & Assistance"
-        title="Parlons de votre projet"
+        title="Contactez DUO Formation & Technologie Plus"
         description="Besoin d'organiser un séminaire, de planifier une formation courte durée ou d'un accompagnement TFP ? Contactez notre équipe directement."
         breadcrumbs={[{ label: 'Contact' }]}
       />
@@ -128,6 +128,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ showToast }) => {
                   <div className="text-xs font-bold uppercase text-gray-500">Adresse</div>
                   <p className="text-sm font-bold text-[#073317] mt-0.5">{SITE_CONTACT.address}</p>
                 </div>
+              </div>
+
+              <div className="rounded-2xl overflow-hidden border border-emerald-950/10 bg-white shadow-2xs">
+                <iframe
+                  title="Localisation DUO Formation & Technologie Plus — 86 Avenue Habib Bourguiba, Ariana"
+                  src="https://www.google.com/maps?q=86+Avenue+Habib+Bourguiba,+Ariana+2080,+Tunisie&output=embed"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full h-56 border-0"
+                />
               </div>
             </div>
 

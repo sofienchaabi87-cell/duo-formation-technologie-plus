@@ -49,7 +49,7 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({
     <div className="page-enter">
       <PageHeader
         badge={`${program.category} • ${program.badge}`}
-        title={program.title}
+        title={program.h1 || program.title}
         description={program.description}
         breadcrumbs={[
           { label: 'Catalogue', to: APP_ROUTES.catalogue },

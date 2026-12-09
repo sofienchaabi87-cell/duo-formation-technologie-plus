@@ -64,7 +64,13 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
       : [{ label: 'Catalogue', to: APP_ROUTES.catalogue }, { label: activeCategory }];
 
   const headerTitle =
-    activeCategory === 'Tous' ? 'Catalogue Séminaires & Formations' : activeCategory;
+    activeCategory === 'Séminaires & Colloques'
+      ? 'Séminaires professionnels à Tunis'
+      : activeCategory === 'Formations Courte Durée'
+        ? 'Formations courtes de 2 à 5 jours, inter et intra-entreprise'
+        : activeCategory === 'Assistance & Conseil'
+          ? 'Assistance, ingénierie de formation et conseil'
+          : 'Catalogue des formations et séminaires 2027';
 
   const headerDescription =
     activeCategory === 'Séminaires & Colloques'
@@ -180,6 +186,25 @@ export const CataloguePage: React.FC<CataloguePageProps> = ({
                   }
                 />
               ))}
+            </div>
+          )}
+
+          {activeCategory === 'Séminaires & Colloques' && (
+            <div className="mt-10 rounded-3xl bg-[#F7FAF7] border border-emerald-950/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-lg font-extrabold text-[#073317]">
+                  Besoin d&apos;un événement dédié à votre entreprise ?
+                </h2>
+                <p className="text-sm text-gray-600">
+                  Nous gérons la conception, les intervenants et la logistique hôtelière complète à Tunis, Hammamet ou Sousse.
+                </p>
+              </div>
+              <Link
+                to="/services/organisation-seminaire-cle-en-main"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#073317] hover:bg-[#65B32E] text-white text-sm font-bold transition-colors shrink-0"
+              >
+                <span>organiser votre propre séminaire</span>
+              </Link>
             </div>
           )}
         </div>

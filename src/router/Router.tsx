@@ -38,9 +38,12 @@ const parseTargetUrl = (to: string): { pathname: string; search: string; hash: s
   }
 };
 
-const resolveInitialLocation = (): { pathname: string; search: string; hash: string; state: unknown } => {
+const resolveInitialLocation = (
+  initialPath?: string
+): { pathname: string; search: string; hash: string; state: unknown } => {
   if (typeof window === 'undefined') {
-    return { pathname: APP_ROUTES.home, search: '', hash: '', state: null };
+    const parsed = parseTargetUrl(initialPath ?? APP_ROUTES.home);
+    return { pathname: parsed.pathname, search: parsed.search, hash: parsed.hash, state: null };
   }
 
   const currentHash = window.location.hash.toLowerCase();
@@ -65,8 +68,11 @@ const resolveInitialLocation = (): { pathname: string; search: string; hash: str
   };
 };
 
-export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [locationState, setLocationState] = useState(resolveInitialLocation);
+export const RouterProvider: React.FC<{ children: React.ReactNode; initialPath?: string }> = ({
+  children,
+  initialPath,
+}) => {
+  const [locationState, setLocationState] = useState(() => resolveInitialLocation(initialPath));
 
   useEffect(() => {
     const onPopState = () => {

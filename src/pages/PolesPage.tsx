@@ -10,7 +10,7 @@ export const PolesPage: React.FC = () => {
     <div className="page-enter">
       <PageHeader
         badge="Notre Cœur de Métier"
-        title="Nos Pôles d'Activité & Assistance"
+        title="Trois pôles pour développer les compétences de vos équipes"
         description="Nous accompagnons les entreprises, institutions et professionnels tunisiens à travers trois expertises complémentaires, de la conception à l'évaluation."
         breadcrumbs={[{ label: 'Pôles & Conseil' }]}
         actions={

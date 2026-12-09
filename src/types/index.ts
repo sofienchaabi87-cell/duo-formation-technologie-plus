@@ -3,6 +3,16 @@ export type ProgramCategory =
   | 'Formations Courte Durée'
   | 'Assistance & Conseil';
 
+export interface ProgramDayModule {
+  dayLabel: string;
+  topics: string[];
+}
+
+export interface ProgramFaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface ProgramItem {
   id: string;
   title: string;
@@ -16,6 +26,21 @@ export interface ProgramItem {
   objectifs: string[];
   programme: string[];
   order?: number;
+  seoPath?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  h1?: string;
+  introSummary?: string;
+  prerequis?: string;
+  programmeDetaille?: ProgramDayModule[];
+  methodesPedagogiques?: string[];
+  evaluationAttestation?: string;
+  locationLabel?: string;
+  startDateIso?: string;
+  endDateIso?: string;
+  workloadIso?: string;
+  faq?: ProgramFaqItem[];
+  relatedIds?: string[];
 }
 
 export type GalleryCategory = 'Séminaires' | 'Formations' | 'Ateliers' | 'Événements';

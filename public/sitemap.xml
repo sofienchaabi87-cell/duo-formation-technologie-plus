@@ -80,56 +80,62 @@
   </url>
   <!-- Fiches Programmes Dédiées -->
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-energie-froid</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/seminaires/froid-fluides-faible-prg</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-leadership</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/seminaires/leadership-management</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/sem-iso-hse</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/seminaires/iso-qualite-hse</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/form-vente-b2b</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/formations/vente-b2b-negociation</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/form-maintenance-inverter</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/formations/maintenance-climatisation-inverter</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/form-gestion-projet</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/formations/gestion-de-projet</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/form-comm-pro</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/formations/communication-professionnelle</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/assist-seminaire-cle-en-main</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/services/organisation-seminaire-cle-en-main</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.duoformationtechnologie.com.tn/programme/assist-ingenierie-tfp</loc>
+    <loc>https://www.duoformationtechnologie.com.tn/services/ingenierie-formation-dossier-tfp</loc>
     <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.duoformationtechnologie.com.tn/formations/power-bi-tunisie</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

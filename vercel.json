@@ -1,0 +1,184 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "duo-formation-technologie-plus.vercel.app"
+        }
+      ],
+      "destination": "https://www.duoformationtechnologie.com.tn/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "duoformationtechnologie.com.tn"
+        }
+      ],
+      "destination": "https://www.duoformationtechnologie.com.tn/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/sem-energie-froid",
+      "destination": "/seminaires/froid-fluides-faible-prg",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/sem-leadership",
+      "destination": "/seminaires/leadership-management",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/sem-iso-hse",
+      "destination": "/seminaires/iso-qualite-hse",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/form-vente-b2b",
+      "destination": "/formations/vente-b2b-negociation",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/form-maintenance-inverter",
+      "destination": "/formations/maintenance-climatisation-inverter",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/form-gestion-projet",
+      "destination": "/formations/gestion-de-projet",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/form-comm-pro",
+      "destination": "/formations/communication-professionnelle",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/assist-seminaire-cle-en-main",
+      "destination": "/services/organisation-seminaire-cle-en-main",
+      "statusCode": 301
+    },
+    {
+      "source": "/programme/assist-ingenierie-tfp",
+      "destination": "/services/ingenierie-formation-dossier-tfp",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/programme/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/seminaires/froid-fluides-faible-prg",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/seminaires/leadership-management",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/seminaires/iso-qualite-hse",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/formations/vente-b2b-negociation",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/formations/maintenance-climatisation-inverter",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/formations/gestion-de-projet",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/formations/communication-professionnelle",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/formations/power-bi-tunisie",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/services/organisation-seminaire-cle-en-main",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/services/ingenierie-formation-dossier-tfp",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/poles-conseil",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/methode-tfp",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/catalogue",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/catalogue/:category",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/agenda",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/galerie",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/devis-inscription",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mentions-legales",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

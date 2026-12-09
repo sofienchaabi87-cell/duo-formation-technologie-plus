@@ -10,7 +10,7 @@ export const LegalPage: React.FC = () => {
     <div className="page-enter">
       <PageHeader
         badge="Informations Réglementaires"
-        title="Mentions Légales & Confidentialité"
+        title="Mentions légales"
         description="Informations relatives à l'éditeur du site et à la protection des données personnelles collectées par DUO Formation - Technologie Plus."
         breadcrumbs={[{ label: 'Mentions légales' }]}
       />

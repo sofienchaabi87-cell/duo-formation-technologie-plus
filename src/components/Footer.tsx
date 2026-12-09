@@ -47,13 +47,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
 
           {/* Colonne 2 : Navigation */}
           <div className="lg:col-span-2">
-            <h4 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Navigation</h4>
+            <h2 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Navigation</h2>
             <ul className="space-y-2.5 text-sm">
               {[
                 { to: APP_ROUTES.home, label: 'Accueil' },
                 { to: APP_ROUTES.poles, label: 'Pôles & Conseil' },
                 { to: APP_ROUTES.methode, label: 'Méthode & TFP' },
                 { to: APP_ROUTES.agenda, label: 'Agenda Séminaires' },
+                { to: APP_ROUTES.ressources, label: 'Ressources & Guides' },
                 { to: APP_ROUTES.galerie, label: 'Espace Galerie' },
                 { to: APP_ROUTES.faq, label: 'FAQ' },
                 { to: APP_ROUTES.contact, label: 'Contact' },
@@ -69,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
 
           {/* Colonne 3 : Offres */}
           <div className="lg:col-span-3">
-            <h4 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Nos Domaines</h4>
+            <h2 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Nos Domaines</h2>
             <ul className="space-y-2.5 text-sm">
               {[
                 { to: APP_ROUTES.catalogueSeminaires, label: 'Séminaires & Colloques' },
@@ -96,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
 
           {/* Colonne 4 : Coordonnées */}
           <div className="lg:col-span-4">
-            <h4 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Coordonnées</h4>
+            <h2 className="font-bold text-white text-sm uppercase tracking-wider mb-4">Coordonnées</h2>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-[#8ED448] shrink-0 mt-0.5" />

@@ -6,7 +6,7 @@ import { LegalModal } from './components/LegalModal';
 import { Navbar } from './components/Navbar';
 import { ProgramModal } from './components/ProgramModal';
 import { SITE_CONTACT } from './data/catalogue';
-import { APP_ROUTES } from './data/routesMeta';
+import { APP_ROUTES, findProgramByPath } from './data/routesMeta';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { useSiteContent } from './hooks/useSiteContent';
 import { HomePage } from './pages/HomePage';
@@ -42,6 +42,9 @@ const ContactPage = lazy(() =>
 const LegalPage = lazy(() =>
   import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
 );
+const ResourcesPage = lazy(() =>
+  import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
+);
 const ProgramDetailPage = lazy(() =>
   import('./pages/ProgramDetailPage').then((m) => ({ default: m.ProgramDetailPage }))
 );
@@ -64,12 +67,7 @@ export default function App() {
   const { pathname, search, navigate } = useRouter();
   const { programs, galleryPhotos } = useSiteContent();
 
-  const isProgrammePath = pathname.startsWith(APP_ROUTES.programmePrefix);
-  const programmeId = isProgrammePath
-    ? decodeURIComponent(pathname.slice(APP_ROUTES.programmePrefix.length))
-    : undefined;
-  const activeProgram = programmeId ? programs.find((p) => p.id === programmeId) : undefined;
-  const isUnknownProgrammeRoute = Boolean(isProgrammePath && !activeProgram);
+  const { program: activeProgram, isUnknownProgrammeRoute } = findProgramByPath(pathname, programs);
 
   useDocumentMeta(pathname, programs, activeProgram, isUnknownProgrammeRoute);
 
@@ -183,6 +181,8 @@ export default function App() {
         return <ContactPage showToast={showToast} />;
       case APP_ROUTES.legal:
         return <LegalPage />;
+      case APP_ROUTES.ressources:
+        return <ResourcesPage />;
       case APP_ROUTES.admin:
         return (
           <AdminDashboard

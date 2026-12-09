@@ -1,11 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  Building2,
   Calendar,
   Camera,
   CheckCircle2,
+  ChevronDown,
   Compass,
+  FileCheck2,
   Handshake,
   HelpCircle,
   Laptop,
@@ -13,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { ProgramCard } from '../components/ProgramCard';
-import { METHODOLOGY_STEPS } from '../data/catalogue';
+import { FAQ_DATA, METHODOLOGY_STEPS } from '../data/catalogue';
 import { POLES_DATA } from '../data/poles';
 import { APP_ROUTES } from '../data/routesMeta';
 import { Link } from '../router/Router';
@@ -26,6 +29,29 @@ interface HomePageProps {
   onStartRegistration: (programTitle: string, defaultFormat: string, profil?: ProfilType) => void;
 }
 
+const HOME_WHY_CHOOSE = [
+  {
+    icon: Users,
+    title: 'Formateurs seniors issus du terrain',
+    desc: 'Nos formateurs et intervenants sont des praticiens reconnus en Tunisie (ingénieurs, directeurs commerciaux, auditeurs ISO/HSE et experts TFP) qui privilégient les cas concrets et les mises en situation réelles.',
+  },
+  {
+    icon: Award,
+    title: 'Attestations et supports pédagogiques inclus',
+    desc: 'Chaque participant reçoit une attestation nominative de participation ainsi que des supports de cours complets, grilles d’évaluation à chaud et recommandations pratiques applicables dès le retour en poste.',
+  },
+  {
+    icon: Building2,
+    title: 'Logistique hôtelière clé en main',
+    desc: 'Pour nos séminaires à Tunis, Hammamet et Sousse ou vos conventions d’entreprise, nous gérons l’intégralité de la logistique : salles équipées, accueil, pauses-café, déjeuners, badges et coordination jour J.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Accompagnement complet des dossiers TFP',
+    desc: 'Nous vous assistons de l’audit des compétences jusqu’au montage administratif du dossier de financement TFP (droits de tirage et avance TFP), afin d’optimiser votre budget formation en toute conformité.',
+  },
+];
+
 export const HomePage: React.FC<HomePageProps> = ({
   programs,
   galleryPhotos,
@@ -34,12 +60,14 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const galleryCount = galleryPhotos.length;
   const previewPhotos = useMemo(() => galleryPhotos.slice(0, 4), [galleryPhotos]);
+  const homeFaqItems = useMemo(() => FAQ_DATA.slice(0, 4), []);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_DATA[0]?.id ?? null);
 
   const highlightedPrograms = useMemo(() => {
     const picks: ProgramItem[] = [];
-    const sem = programs.find((p) => p.category === 'Séminaires & Colloques');
-    const form = programs.find((p) => p.category === 'Formations Courte Durée');
-    const assist = programs.find((p) => p.category === 'Assistance & Conseil');
+    const sem = programs.find((p) => p.id === 'sem-energie-froid') ?? programs.find((p) => p.category === 'Séminaires & Colloques');
+    const form = programs.find((p) => p.id === 'form-vente-b2b') ?? programs.find((p) => p.category === 'Formations Courte Durée');
+    const assist = programs.find((p) => p.id === 'assist-seminaire-cle-en-main') ?? programs.find((p) => p.category === 'Assistance & Conseil');
     if (sem) picks.push(sem);
     if (form) picks.push(form);
     if (assist) picks.push(assist);
@@ -49,35 +77,60 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="page-enter">
       {/* 1. HERO SECTION ÉDITORIALE */}
-      <section className="relative pt-6 pb-8 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12 min-h-[280px] sm:min-h-[360px] lg:min-h-[460px] xl:min-h-[520px] flex items-start overflow-hidden">
+      <section className="relative pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-16 flex items-center overflow-hidden">
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
           <img
             src="/images/hero-formation-bg.jpg"
-            alt="Séminaire et formation professionnelle en entreprise"
+            alt="Séminaire et formation professionnelle en entreprise en Tunisie"
             loading="eager"
             decoding="async"
             className="w-full h-full object-cover object-center opacity-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/30 to-transparent dark:from-[#073317]/85 dark:via-[#073317]/35 dark:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/92 via-white/80 to-white/45 dark:from-[#073317]/92 dark:via-[#073317]/80 dark:to-[#073317]/55" />
         </div>
 
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="inline-block text-center">
-            <h1 className="text-2xl sm:text-3xl lg:text-[2.45rem] font-extrabold text-[#073317] leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(255,255,255,0.65)] dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
-              <span className="block">Technologie et savoir-faire</span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619] dark:from-[#8ED448] dark:via-[#76C043] dark:to-[#d9f99d]">
-                en Duo
-              </span>
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#52A324] via-[#65B32E] to-[#0B4619] dark:from-[#8ED448] dark:via-[#76C043] dark:to-[#d9f99d]">
-                vers l&apos;excellence
-              </span>
+          <div className="max-w-3xl bg-white/85 dark:bg-[#073317]/85 backdrop-blur-md rounded-3xl p-6 sm:p-8 lg:p-10 border border-emerald-950/10 dark:border-white/15 shadow-xl space-y-5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F7FAF7] dark:bg-white/10 border border-emerald-950/10 text-[#073317] dark:text-[#8ED448] text-xs font-extrabold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#65B32E]" />
+              <span>DUO Formation &amp; Technologie Plus • Tunisie</span>
+            </span>
+
+            <h1 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-extrabold text-[#073317] dark:text-white leading-[1.15] tracking-tight">
+              Formations professionnelles, séminaires et assistance TFP en Tunisie
             </h1>
+
+            <p className="text-sm sm:text-base text-gray-700 dark:text-emerald-50/90 leading-relaxed">
+              DUO Formation &amp; Technologie Plus accompagne les entreprises et professionnels en{' '}
+              <strong>Tunisie</strong> dans le développement des compétences opérationnelles. Spécialisé en{' '}
+              <strong>formation professionnelle</strong> de courte durée (2 à 5 jours), notre organisme conçoit des
+              parcours pratiques en <strong>inter et intra-entreprise</strong> à Tunis, Hammamet et Sousse : vente B2B,
+              gestion de projet, communication, maintenance inverter et Power BI. Nous assurons également
+              l&apos;organisation de séminaires clé en main, l&apos;ingénierie de formation et le montage de vos dossiers{' '}
+              <strong>TFP</strong>.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to={APP_ROUTES.catalogue}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#073317] hover:bg-[#65B32E] text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                <span>Découvrir le catalogue 2027</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to={APP_ROUTES.inscription}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#65B32E] hover:bg-[#8ED448] hover:text-[#073317] text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                <span>Demander un devis</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* 2. BANDEAU DES 4 PILIERS */}
-      <section className="relative bg-[#073317] text-white py-14 sm:py-16 border-y border-[#65B32E]/30">
+      <section className="relative bg-[#073317] text-white py-12 sm:py-14 border-y border-[#65B32E]/30">
         <div className="absolute inset-0 bg-editorial-grid-dark pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
@@ -110,7 +163,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="w-12 h-12 rounded-xl border border-[#8ED448]/40 bg-[#65B32E]/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                   <pillar.icon className="w-6 h-6 text-[#8ED448]" />
                 </div>
-                <h2 className="text-base font-bold text-white mb-1.5">{pillar.title}</h2>
+                <div className="text-base font-bold text-white mb-1.5">{pillar.title}</div>
                 <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">{pillar.desc}</p>
               </div>
             ))}
@@ -127,10 +180,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 Notre Cœur de Métier
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
-                Trois Pôles Complémentaires
+                Nos 3 pôles d&apos;accompagnement
               </h2>
               <p className="text-gray-600 mt-2 text-sm sm:text-base">
-                Sélectionnez un pôle pour découvrir l'accompagnement détaillé ou explorer les programmes associés.
+                Sélectionnez un pôle pour découvrir l&apos;accompagnement détaillé ou explorer les programmes associés.
               </p>
             </div>
             <Link
@@ -185,58 +238,61 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4. APERÇU PROGRAMMES PHARES & ORIENTATEUR */}
+      {/* 4. FORMATIONS ET SÉMINAIRES À LA UNE + MÉTHODE TFP */}
       <section className="py-16 lg:py-20 bg-[#F7FAF7] border-b border-emerald-950/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
-                Catalogue &amp; Agenda
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
-                Programmes &amp; Séminaires à la Une
-              </h2>
-              <p className="text-gray-600 mt-2 text-sm sm:text-base">
-                Un aperçu de nos thématiques phares. Parcourez l'ensemble du catalogue ou filtrez par domaine.
-              </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="space-y-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
+                  Catalogue &amp; Agenda 2027
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
+                  Formations et séminaires à la une
+                </h2>
+                <p className="text-gray-600 mt-2 text-sm sm:text-base">
+                  Un aperçu de nos thématiques phares en Tunisie. Parcourez l&apos;ensemble du catalogue ou filtrez par
+                  domaine.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to={APP_ROUTES.agenda}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-emerald-950/15 text-sm font-bold text-[#073317] hover:bg-emerald-50 transition-colors"
+                >
+                  <Calendar className="w-4 h-4 text-[#65B32E]" />
+                  <span>Voir l&apos;Agenda</span>
+                </Link>
+                <Link
+                  to={APP_ROUTES.catalogue}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#073317] hover:bg-[#65B32E] text-white text-sm font-bold transition-colors"
+                >
+                  <span>Tout le Catalogue ({programs.length})</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                to={APP_ROUTES.agenda}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-emerald-950/15 text-sm font-bold text-[#073317] hover:bg-emerald-50 transition-colors"
-              >
-                <Calendar className="w-4 h-4 text-[#65B32E]" />
-                <span>Voir l'Agenda</span>
-              </Link>
-              <Link
-                to={APP_ROUTES.catalogue}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#073317] hover:bg-[#65B32E] text-white text-sm font-bold transition-colors"
-              >
-                <span>Tout le Catalogue ({programs.length})</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {highlightedPrograms.map((prog) => (
+                <ProgramCard
+                  key={prog.id}
+                  program={prog}
+                  onOpenDetails={onSelectProgramModal}
+                  onQuickRegister={(item) =>
+                    onStartRegistration(
+                      item.title,
+                      item.category === 'Assistance & Conseil'
+                        ? 'Assistance & Conseil (TFP / Événement)'
+                        : 'Séminaire / Inter-entreprise'
+                    )
+                  }
+                />
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {highlightedPrograms.map((prog) => (
-              <ProgramCard
-                key={prog.id}
-                program={prog}
-                onOpenDetails={onSelectProgramModal}
-                onQuickRegister={(item) =>
-                  onStartRegistration(
-                    item.title,
-                    item.category === 'Assistance & Conseil'
-                      ? 'Assistance & Conseil (TFP / Événement)'
-                      : 'Séminaire / Inter-entreprise'
-                  )
-                }
-              />
-            ))}
-          </div>
-
-          {/* Raccourci Méthodologie & Orientateur Express */}
+          {/* Financer vos formations avec la TFP en 4 étapes */}
           <div className="rounded-3xl bg-[#073317] text-white p-7 sm:p-10 relative overflow-hidden shadow-xl">
             <div className="absolute inset-0 bg-editorial-grid-dark pointer-events-none" />
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -245,13 +301,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <Compass className="w-4 h-4" />
                   <span>Ingénierie &amp; Financement TFP</span>
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold leading-snug">
-                  De l'audit des besoins au montage de votre dossier TFP
-                </h3>
+                <h2 className="text-2xl sm:text-3xl font-extrabold leading-snug">
+                  Financer vos formations avec la TFP en 4 étapes
+                </h2>
                 <p className="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
                   Notre démarche structurée en {METHODOLOGY_STEPS.length} étapes garantit un retour opérationnel
-                  mesurable et l'optimisation de votre budget formation. Utilisez notre Orientateur Express pour trouver
-                  votre programme en 30 secondes.
+                  mesurable et l&apos;optimisation de votre budget grâce aux mécanismes TFP en Tunisie. Utilisez notre
+                  Orientateur Express pour trouver votre programme en 30 secondes.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <Link
@@ -259,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#65B32E] hover:bg-[#8ED448] hover:text-[#073317] text-white font-bold text-sm transition-colors"
                   >
                     <Compass className="w-4 h-4" />
-                    <span>Lancer l'Orientateur Express</span>
+                    <span>Découvrir la méthode TFP</span>
                   </Link>
                   <Link
                     to={APP_ROUTES.faq}
@@ -288,9 +344,43 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 5. NOS ACTIVITÉS DE FORMATION EN IMAGES (APERÇU FACEBOOK / GALERIE) */}
+      {/* 5. POURQUOI CHOISIR DUO FORMATION & TECHNOLOGIE PLUS */}
+      <section className="py-16 lg:py-20 bg-white border-b border-emerald-950/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#65B32E]">
+              Nos Engagements Qualité
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">
+              Pourquoi choisir DUO Formation &amp; Technologie Plus
+            </h2>
+            <p className="text-gray-600 mt-2 text-sm sm:text-base">
+              Quatre piliers concrets pour garantir l&apos;efficacité de vos séminaires et formations en entreprise.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {HOME_WHY_CHOOSE.map((arg, idx) => (
+              <div
+                key={idx}
+                className="p-6 sm:p-7 rounded-3xl bg-[#F7FAF7] border border-emerald-950/10 flex items-start gap-4"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-[#073317] text-[#8ED448] flex items-center justify-center shrink-0">
+                  <arg.icon className="w-6 h-6" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-extrabold text-[#073317]">{arg.title}</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">{arg.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. NOS ACTIVITÉS DE FORMATION EN IMAGES */}
       {previewPhotos.length > 0 && (
-        <section className="py-16 bg-white border-b border-emerald-950/10">
+        <section className="py-16 bg-[#F7FAF7] border-b border-emerald-950/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div className="max-w-2xl">
@@ -302,7 +392,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Nos Formations &amp; Séminaires en Images
                 </h2>
                 <p className="text-gray-600 mt-2 text-sm sm:text-base">
-                  Sessions Power BI, ateliers pratiques et programmes certifiants en Tunisie.
+                  Sessions Power BI, ateliers pratiques et programmes certifiants organisés en Tunisie.
                 </p>
               </div>
               <Link
@@ -319,7 +409,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <Link
                   key={photo.id}
                   to={APP_ROUTES.galerie}
-                  className="group rounded-2xl overflow-hidden bg-[#F7FAF7] border border-emerald-950/10 premium-card-hover flex flex-col"
+                  className="group rounded-2xl overflow-hidden bg-white border border-emerald-950/10 premium-card-hover flex flex-col"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-emerald-950/5">
                     <img
@@ -348,33 +438,86 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
       )}
 
-      {/* 6. ACCÈS RAPIDES GALERIE, CONTACT & DEVIS */}
-      <section className="py-16 bg-white">
+      {/* 7. MINI-FAQ SUR L'ACCUEIL */}
+      <section className="py-16 lg:py-20 bg-white border-b border-emerald-950/10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#65B32E]">
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Réponses Pratiques</span>
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#073317] mt-2">Questions fréquentes</h2>
+            </div>
+            <Link
+              to={APP_ROUTES.faq}
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#073317] hover:text-[#65B32E] transition-colors shrink-0"
+            >
+              <span>Consulter toute la FAQ</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {homeFaqItems.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  className={`rounded-2xl border transition-colors bg-[#F7FAF7] ${
+                    isOpen ? 'border-[#65B32E]/50 shadow-sm' : 'border-emerald-950/10'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                    aria-expanded={isOpen}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <h3 className="font-bold text-sm sm:text-base text-[#073317] leading-snug">{item.question}</h3>
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                        isOpen ? 'bg-[#073317] text-[#8ED448] rotate-180' : 'bg-white text-[#0B4619]'
+                      }`}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </span>
+                  </button>
+                  <div className="px-6 pb-4 text-sm text-gray-600 leading-relaxed">{item.answer}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. ACCÈS RAPIDES RESSOURCES, CONTACT & DEVIS */}
+      <section className="py-16 bg-[#F7FAF7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Link
-              to={APP_ROUTES.galerie}
-              className="group p-6 rounded-3xl bg-[#F7FAF7] border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
+              to={APP_ROUTES.ressources}
+              className="group p-6 rounded-3xl bg-white border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <div className="w-11 h-11 rounded-2xl bg-[#073317] text-[#8ED448] flex items-center justify-center">
-                  <Camera className="w-5 h-5" />
+                  <Compass className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-extrabold text-[#073317]">Espace Galerie Photos</h3>
+                <h3 className="text-lg font-extrabold text-[#073317]">Ressources &amp; Guides TFP</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Découvrez nos conférences, ateliers techniques et remises d'attestations en images
-                  {galleryCount > 0 ? ` (${galleryCount} photos publiées)` : ''}.
+                  Guides pratiques pour les DRH et ingénieurs : financement avance TFP, fluides à faible PRG, plan de
+                  formation annuel et maintenance inverter.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#073317] group-hover:text-[#65B32E]">
-                <span>Ouvrir la galerie</span>
+                <span>Lire nos guides</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
 
             <Link
               to={APP_ROUTES.inscription}
-              className="group p-6 rounded-3xl bg-[#F7FAF7] border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
+              className="group p-6 rounded-3xl bg-white border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <div className="w-11 h-11 rounded-2xl bg-[#65B32E] text-white flex items-center justify-center">
@@ -383,7 +526,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h3 className="text-lg font-extrabold text-[#073317]">Devis &amp; Inscriptions</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
                   Entreprise ou particulier, obtenez votre numéro de dossier immédiat et une proposition chiffrée sous
-                  24h.
+                  24h ouvrées.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#073317] group-hover:text-[#65B32E]">
@@ -394,7 +537,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <Link
               to={APP_ROUTES.contact}
-              className="group p-6 rounded-3xl bg-[#F7FAF7] border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
+              className="group p-6 rounded-3xl bg-white border border-emerald-950/10 premium-card-hover flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <div className="w-11 h-11 rounded-2xl bg-[#073317] text-[#8ED448] flex items-center justify-center">
@@ -402,11 +545,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <h3 className="text-lg font-extrabold text-[#073317]">Contact &amp; Assistance</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Échangez directement avec notre équipe par téléphone, WhatsApp, email ou messagerie rapide.
+                  Échangez directement avec notre équipe à Ariana / Tunis par téléphone, WhatsApp, email ou messagerie
+                  rapide.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#073317] group-hover:text-[#65B32E]">
-                <span>Contacter l'équipe</span>
+                <span>Contacter l&apos;équipe</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>

@@ -68,10 +68,13 @@ const buildCourseOrEventNode = (prog: ProgramItem) => {
       name: prog.title,
       description: prog.description,
       url,
+      ...(prog.startDateIso ? { startDate: prog.startDateIso } : {}),
+      ...(prog.endDateIso ? { endDate: prog.endDateIso } : {}),
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      eventStatus: 'https://schema.org/EventScheduled',
       location: {
         '@type': 'Place',
-        name: prog.nextDate,
+        name: prog.locationLabel || 'Tunisie',
         address: {
           '@type': 'PostalAddress',
           addressCountry: 'TN',
@@ -116,6 +119,16 @@ export const buildStructuredDataGraph = (
       ]),
       buildCourseOrEventNode(activeProgram)
     );
+    if (activeProgram.faq?.length) {
+      graph.push({
+        '@type': 'FAQPage',
+        mainEntity: activeProgram.faq.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      });
+    }
     return { '@context': 'https://schema.org', '@graph': graph };
   }
 

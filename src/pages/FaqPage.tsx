@@ -10,7 +10,7 @@ export const FaqPage: React.FC = () => {
     <div className="page-enter">
       <PageHeader
         badge="Questions Fréquentes"
-        title="Tout savoir sur nos séminaires & formations"
+        title="Questions fréquentes : formation, inscription et TFP"
         description="Réponses pratiques concernant le financement TFP en Tunisie, les formats Inter et Intra-entreprise, l'organisation logistique et les attestations."
         breadcrumbs={[{ label: 'FAQ' }]}
       />

@@ -22,7 +22,7 @@ export const MethodePage: React.FC<MethodePageProps> = ({
     <div className="page-enter">
       <PageHeader
         badge="Ingénierie & Accompagnement"
-        title="Méthode d'Accompagnement & Financement TFP"
+        title="Financer vos formations avec la TFP en 4 étapes"
         description="Un parcours structuré en 4 étapes, de l'audit initial au montage des dossiers TFP jusqu'à la certification et l'évaluation des acquis."
         breadcrumbs={[{ label: 'Méthode & TFP' }]}
         actions={
@@ -86,6 +86,13 @@ export const MethodePage: React.FC<MethodePageProps> = ({
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F7FAF7] hover:bg-emerald-50 border border-emerald-950/10 text-[#073317] text-sm font-bold transition-colors"
                 >
                   <span>Voir les offres Conseil</span>
+                </Link>
+                <Link
+                  to="/services/ingenierie-formation-dossier-tfp"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-950/10 text-[#073317] text-sm font-bold transition-colors"
+                >
+                  <span>montage de dossier TFP</span>
+                  <ArrowRight className="w-4 h-4 text-[#65B32E]" />
                 </Link>
               </div>
             </div>

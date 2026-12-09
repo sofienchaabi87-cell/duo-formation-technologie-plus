@@ -21,7 +21,7 @@ export interface PoleDefinition {
 export const POLES_DATA: PoleDefinition[] = [
   {
     num: '01',
-    title: 'Organisation de Séminaires & Colloques',
+    title: 'Séminaires professionnels clé en main',
     shortDesc:
       'Conception thématique, logistique hôtelière complète, intervenants experts et coordination événementielle.',
     desc: "Conception thématique, logistique hôtelière complète, mobilisation d'intervenants experts, gestion des participants et couverture événementielle.",
@@ -36,7 +36,7 @@ export const POLES_DATA: PoleDefinition[] = [
   },
   {
     num: '02',
-    title: 'Formations Courte Durée',
+    title: 'Formations courtes inter et intra-entreprise',
     shortDesc:
       'Sessions intensives de 2 à 5 jours en Inter ou Intra-entreprise orientées vers la pratique métier.',
     desc: "Sessions intensives de 2 à 5 jours en inter-entreprise ou intra-entreprise, orientées vers l'acquisition rapide de savoir-faire opérationnels.",
@@ -51,7 +51,7 @@ export const POLES_DATA: PoleDefinition[] = [
   },
   {
     num: '03',
-    title: 'Assistance & Conseil aux Entreprises',
+    title: 'Ingénierie de formation et assistance TFP',
     shortDesc:
       'Ingénierie de formation, diagnostic des compétences et montage complet des dossiers TFP.',
     desc: 'Ingénierie de formation, diagnostic des besoins en compétences, montage de dossiers de financement (TFP) et accompagnement organisationnel.',

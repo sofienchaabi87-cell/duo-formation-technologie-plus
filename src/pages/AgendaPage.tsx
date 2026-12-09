@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowRight, Building2, Calendar, Clock, MapPin } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
-import { APP_ROUTES } from '../data/routesMeta';
+import { APP_ROUTES, getProgrammeRoute } from '../data/routesMeta';
 import { Link } from '../router/Router';
 import { ProfilType, ProgramItem } from '../types';
 
@@ -25,7 +25,7 @@ export const AgendaPage: React.FC<AgendaPageProps> = ({
     <div className="page-enter">
       <PageHeader
         badge="Calendrier Événementiel"
-        title="Agenda des Prochains Séminaires"
+        title="Prochaines sessions de formation et séminaires"
         description="Retrouvez nos prochaines sessions planifiées à Tunis, Hammamet et Sousse. Réservez votre place ou demandez un devis groupe pour vos équipes."
         breadcrumbs={[{ label: 'Agenda' }]}
         actions={
@@ -71,7 +71,11 @@ export const AgendaPage: React.FC<AgendaPageProps> = ({
                         {sem.badge}
                       </span>
                     </div>
-                    <h2 className="text-lg font-extrabold text-[#073317] leading-snug mb-2.5">{sem.title}</h2>
+                    <h2 className="text-lg font-extrabold text-[#073317] leading-snug mb-2.5">
+                      <Link to={getProgrammeRoute(sem)} className="hover:text-[#65B32E] transition-colors">
+                        {sem.title}
+                      </Link>
+                    </h2>
                     <p className="text-sm text-gray-600 leading-relaxed mb-4">{sem.description}</p>
                     <div className="space-y-1.5 text-xs text-gray-600 bg-[#F7FAF7] p-3.5 rounded-2xl border border-emerald-950/5">
                       <div className="flex items-center gap-2">

@@ -97,7 +97,7 @@ export const InscriptionPage: React.FC<InscriptionPageProps> = ({ programs, show
     <div className="page-enter">
       <PageHeader
         badge="Inscriptions & Devis Sur-Mesure"
-        title="S'inscrire ou Demander un Devis"
+        title="Demander un devis ou inscrire un collaborateur"
         description="Particulier ou Entreprise, recevez votre numéro de dossier immédiatement et une proposition détaillée sous 24h."
         breadcrumbs={[{ label: 'Devis & Inscription' }]}
       />

@@ -16,7 +16,7 @@ export const GaleriePage: React.FC<GaleriePageProps> = ({ photos }) => {
     <div className="page-enter">
       <PageHeader
         badge="Espace Galerie"
-        title="Nos Séminaires & Formations en Images"
+        title="Nos sessions en images"
         description="Découvrez les moments forts de nos conférences, ateliers techniques, remises d'attestations et sessions intra-entreprises."
         breadcrumbs={[{ label: 'Galerie' }]}
       />

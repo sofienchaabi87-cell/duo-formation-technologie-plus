@@ -35,8 +35,10 @@ export const useDocumentMeta = (
   useEffect(() => {
     const seo = activeProgram
       ? {
-          title: `${activeProgram.title} — DUO Formation & Technologie Plus`,
-          description: `${activeProgram.description} (${activeProgram.category} • ${activeProgram.duration} • ${activeProgram.format}).`,
+          title: activeProgram.seoTitle || `${activeProgram.title} — DUO Formation & Technologie Plus`,
+          description:
+            activeProgram.seoDescription ||
+            `${activeProgram.description} (${activeProgram.category} • ${activeProgram.duration} • ${activeProgram.format}).`,
           keywords: `${activeProgram.category}, ${activeProgram.title}, formation tunisie, TFP, DUO Formation`,
           robots: DEFAULT_ROBOTS,
           ogType: 'article' as const,
